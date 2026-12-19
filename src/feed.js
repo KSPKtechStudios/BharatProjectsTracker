@@ -29,14 +29,14 @@ const statuses = new Map([
   ['open', 2],
   ['completed', 2],
 ])
-async function refresh(last) {
+async function requestBatch(batch) {
   const params = new URLSearchParams({
     action: 'query',
     format: 'json',
     formatversion: '2',
     redirects: '1',
     origin: '*',
-    titles: projects.map((p) => p.title).join('|'),
+    titles: batch.map((p) => p.title).join('|'),
     prop: 'revisions',
     rvslots: 'main',
     rvprop: 'ids|timestamp|content',
@@ -55,9 +55,9 @@ async function refresh(last) {
   const aliases = new Map(
     [...(query.normalized || []), ...(query.redirects || [])].map((r) => [r.from, r.to]),
   )
-  const items = { ...last.items }
+  const items = {}
   let count = 0
-  for (const p of projects) {
+  for (const p of batch) {
     const name = aliases.get(p.title) || p.title
     const rev = query.pages.find((page) => page.title === (aliases.get(name) || name))?.revisions?.[0]
     if (!rev?.timestamp || !rev.revid) continue
@@ -69,12 +69,25 @@ async function refresh(last) {
     const normalized = [4, 8].includes(p.id)
       ? { o: 'operational', uc: 'under construction' }[status] || status
       : status
-    const phase = [0, 4, 6, 8, 15, 17, 22].includes(p.id) ? statuses.get(normalized) : undefined
+    const phase = [0, 4, 6, 8, 15, 17, 22, 113, 124, 126, 128, 137, 142].includes(p.id)
+      ? statuses.get(normalized)
+      : undefined
     items[p.id] = { timestamp: rev.timestamp, revision: rev.revid, phase }
     count++
   }
   if (!count) throw Error()
-  return { items, checked: Date.now(), count }
+  return items
+}
+
+async function refresh(last) {
+  // MediaWiki caps multi-page revision queries. Keep cached entries on partial outages.
+  const chunks = []
+  for (let n = 0; n < projects.length; n += 30) chunks.push(requestBatch(projects.slice(n, n + 30)))
+  const results = await Promise.allSettled(chunks)
+  const fresh = Object.assign({}, ...results.filter((r) => r.status === 'fulfilled').map((r) => r.value))
+  const count = Object.keys(fresh).length
+  if (!count) throw Error()
+  return { items: { ...last.items, ...fresh }, checked: Date.now(), count }
 }
 export function useFeed() {
   const [data, setData] = useState(() => read(storageKey, { items: {} }))

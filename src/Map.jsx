@@ -9,20 +9,23 @@ import {
   Zap,
   Plus,
   Minus,
+  Crosshair,
   LocateFixed,
-  Layers,
-  Maximize,
-  Minimize,
+  Landmark,
+  X,
+  Ruler,
+  Undo2,
+  ChevronDown,
   Check,
-  ArrowUpRight,
-  Info,
 } from 'lucide-react'
 import countries from './map/world.json'
 import states from './map/states.json'
 import rivers from './map/water.json'
 import lakes from './map/lakes.json'
+import { image } from './photos'
 import relief from './map/relief.webp'
-import { categories, colors, wiki } from './projects'
+import roads from './map/roads.json'
+import { categories, colors, phases } from './projects'
 
 function Road() {
   return (
@@ -45,7 +48,7 @@ function Bridge() {
     </svg>
   )
 }
-export const icons = [TrainFront, Road, Bridge, Zap, Plane, Anchor]
+export const icons = [TrainFront, Road, Bridge, Zap, Plane, Anchor, Landmark]
 const labels = [
   [22.9, 79.8, 'INTIA', 'nation'],
   [29.5, 67.1, 'PAKISTAN', 'country'],
@@ -91,29 +94,30 @@ function basemap(map) {
   const local = L.layerGroup()
   const geo = (data, style) => L.geoJSON(data, { interactive: false, style }).addTo(local)
   geo(countries, (f) => ({
-    color: '#a7aea2',
+    color: '#969b90',
     weight: 1,
     fillColor: f.properties.india ? '#fcf9ef' : '#e9ede3',
-    fillOpacity: 1,
+    fillOpacity: f.properties.india ? 0.04 : 0.38,
   }))
   geo(lakes, { fillColor: '#add7e7', fillOpacity: 1, stroke: false })
-  geo(rivers, { color: '#94cce3', weight: 0.9, opacity: 0.77 })
-  geo(states, { color: '#b8b4a7', weight: 1, dashArray: '4 3', opacity: 0.88 })
+  geo(rivers, { color: '#94cce3', weight: 1, opacity: 0.8 })
+  const network = geo(roads, { color: '#d3ae7a', weight: 0.78, opacity: 0.56 })
+  const borders = geo(states, { color: '#a29c8c', weight: 1.05, dashArray: '4 2', opacity: 0.8 })
   geo(
     countries.filter((c) => c.properties.india),
     { fill: false, color: '#8b9183', weight: 1.45 },
   )
   const pane = map.createPane('hillshade')
-  pane.style.zIndex = 410
+  pane.style.zIndex = 340
   pane.style.pointerEvents = 'none'
-  pane.style.mixBlendMode = 'multiply'
+
   L.imageOverlay(
     relief,
     [
       [-9, 26],
       [54, 141],
     ],
-    { pane: 'hillshade', opacity: 0.61, className: 'relief' },
+    { pane: 'hillshade', opacity: 1, className: 'relief' },
   ).addTo(local)
   const names = L.layerGroup().addTo(local)
   function labelMap() {
@@ -143,13 +147,13 @@ function basemap(map) {
     attribution:
       '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
   })
-  return { local, streets }
+  return { local, streets, borders, names, network }
 }
 function home(map) {
   map.invalidateSize()
   const size = map.getSize()
-  const zoom = Math.log2(Math.min((size.y - 100) / 0.088, (size.x - 72) / 0.087) / 256)
-  map.setView([21.3, 81.85], Math.max(3, zoom), { animate: false })
+  const zoom = Math.log2(Math.min((size.y - 52) / 0.084, (size.x - 54) / 0.086) / 256)
+  map.setView([21.75, 81.85], Math.max(2.7, zoom), { animate: false })
 }
 
 function separate(map, projects) {
@@ -157,221 +161,364 @@ function separate(map, projects) {
   return projects.map((p) => {
     const point = map.latLngToLayerPoint(p.point)
     let loc = point
-    for (let n = 0; n < 120 && used.some((u) => u.distanceTo(loc) < 39); n++) {
+    for (let n = 0; n < 120 && used.some((u) => u.distanceTo(loc) < 30); n++) {
       const angle = n * 2.4
-      loc = point.add([Math.cos(angle) * Math.sqrt(n + 1) * 9, Math.sin(angle) * Math.sqrt(n + 1) * 9])
+      loc = point.add([Math.cos(angle) * Math.sqrt(n + 1) * 7, Math.sin(angle) * Math.sqrt(n + 1) * 7])
     }
     used.push(loc)
     return [p, map.layerPointToLatLng(loc), point.distanceTo(loc) > 5]
   })
 }
 
+export const coords = ([lat, lng]) => lat.toFixed(4) + '° N   ' + lng.toFixed(4) + '° E'
+export const km = (meters) =>
+  (meters / 1000).toLocaleString('fi-FI', { maximumFractionDigits: 2 }) + ' km'
+export const distance = (a, b) => L.latLng(a).distanceTo(b)
+
+function pin(p) {
+  const Icon = icons[p.category]
+  return L.divIcon({
+    className: 'project-pin',
+    iconSize: [28, 28],
+    html: renderToStaticMarkup(
+      <span style={{ background: colors[p.category] }}>
+        <Icon />
+      </span>,
+    ),
+  })
+}
+function line(group, p) {
+  L.polyline(p.route, { interactive: false, color: 'white', weight: 5, opacity: 0.9 }).addTo(group)
+  L.polyline(p.route, {
+    interactive: false,
+    color: colors[p.category],
+    weight: 2.7,
+    dashArray: '7 4',
+  }).addTo(group)
+}
+function init(node, mini = false) {
+  const map = L.map(node, {
+    zoomControl: false,
+    zoomSnap: 0.05,
+    zoomDelta: 0.75,
+    minZoom: 2.7,
+    maxZoom: mini ? 8 : 18,
+    preferCanvas: true,
+    scrollWheelZoom: !mini,
+    maxBounds: [
+      [-9, 26],
+      [54, 141],
+    ],
+    maxBoundsViscosity: 1,
+    attributionControl: false,
+  })
+  const ro = new ResizeObserver(() => map.invalidateSize({ animate: false }))
+  ro.observe(node)
+  map.on('unload', () => ro.disconnect())
+  return map
+}
+export function Locator({ project: p }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const map = init(ref.current, true)
+    map.setView(p.point, 6.15)
+    if (p.route) map.fitBounds(p.route, { padding: [22, 22], maxZoom: 7 })
+    const base = basemap(map)
+    base.local.addTo(map)
+    if (p.route) line(map, p)
+    L.marker(p.point, { icon: pin(p), interactive: false, keyboard: false }).addTo(map)
+    L.control
+      .zoom({
+        position: 'topright',
+        zoomInTitle: 'Lähennä sijaintia',
+        zoomOutTitle: 'Loitonna sijaintia',
+      })
+      .addTo(map)
+    L.control.scale({ imperial: false, maxWidth: 70 }).addTo(map)
+    return () => map.remove()
+  }, [p.id])
+  return <div className="locator" aria-label={'Sijainti kartalla – ' + p.name} ref={ref} />
+}
+
 export default function IndiaMap({
   items,
-  filter,
-  setFilter,
-  highlight,
-  onDetails,
+  type,
+  choose,
+  hover,
+  details,
   focus,
-  full,
-  setFull,
+  active,
+  options,
+  change,
+  measure,
+  setMeasure,
+  api,
+  onCursor,
+  reset,
 }) {
   const ref = useRef(null),
     mapRef = useRef(null),
     base = useRef(null),
     marks = useRef({})
-  const [layers, setLayers] = useState(false),
-    [streets, setStreets] = useState(false),
-    [routes, setRoutes] = useState(true)
-  const [failure, setFailure] = useState(false)
-  const [zoom, setZoom] = useState(0)
+  const [zoom, setZoom] = useState(0),
+    [failure, setFailure] = useState(false),
+    [points, setPoints] = useState([])
+  const [expand, setExpand] = useState(true)
+  const street = options.street || (!failure && zoom > 8)
   useEffect(() => {
-    const map = L.map(ref.current, {
-      zoomControl: false,
-      zoomSnap: 0.05,
-      zoomDelta: 0.75,
-      minZoom: 3,
-      maxZoom: 18,
-      maxBounds: [
-        [-9, 26],
-        [54, 141],
-      ],
-      maxBoundsViscosity: 1,
-      attributionControl: false,
-    })
-    mapRef.current = map
+    const map = init(ref.current)
     home(map)
+    mapRef.current = map
     base.current = basemap(map)
     L.control.attribution({ prefix: false }).addTo(map)
-    L.control.scale({ imperial: false, maxWidth: 86 }).addTo(map)
+    L.control.scale({ imperial: false, maxWidth: 100, position: 'bottomright' }).addTo(map)
     const update = () => setZoom(map.getZoom())
-    map.on('zoomend', update).on('click', () => setLayers(false))
+    map.on('zoomend', update).on('mousemove', (e) => onCursor([e.latlng.lat, e.latlng.lng]))
     update()
-    const fail = () => {
-      setStreets(false)
+    base.current.streets.on('tileerror', () => {
       setFailure(true)
+      change('street', false)
       if (map.getZoom() > 8) map.setZoom(8)
+    })
+    api.current = {
+      home: () => home(map),
+      zoom: (n) => map.setZoom(map.getZoom() + n),
+      fit: (list) => {
+        if (list.length)
+          map.fitBounds(
+            list.flatMap((p) => p.route || [p.point]),
+            { padding: [50, 50], maxZoom: 7 },
+          )
+      },
+      base: (v) => {
+        if (!v && map.getZoom() > 8) map.setZoom(8)
+        setFailure(false)
+        change('street', v)
+      },
     }
-    base.current.streets.on('tileerror', fail)
-    // Keep the selected project centered, including on the observer's initial callback.
-    const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }))
-    observer.observe(ref.current)
     return () => {
-      observer.disconnect()
+      api.current = null
       map.remove()
     }
   }, [])
-  const streetMode = streets || (!failure && zoom > 8)
   useEffect(() => {
-    const { local, streets: osm } = base.current
-    const map = mapRef.current
-    map.removeLayer(streetMode ? local : osm)
-    map.addLayer(streetMode ? osm : local)
-    map.setMaxZoom(failure ? 8 : 18)
-  }, [streetMode, failure])
+    const b = base.current,
+      m = mapRef.current
+    for (const name of ['borders', 'network', 'names']) {
+      if (options[name]) b.local.addLayer(b[name])
+      else b.local.removeLayer(b[name])
+    }
+    m.removeLayer(street ? b.local : b.streets)
+    m.addLayer(street ? b.streets : b.local)
+    m.setMaxZoom(failure ? 8 : 18)
+  }, [options, street, failure])
   useEffect(() => {
     const map = mapRef.current
-    const group = L.layerGroup().addTo(map)
-    marks.current = {}
+    if (!active) return
+    map.invalidateSize()
+    if (!focus) return
+    if (focus.list) {
+      api.current.fit(focus.list)
+      return
+    }
+    if (focus.home) {
+      home(map)
+      return
+    }
+    if (focus.point) {
+      map.setView(focus.point, Math.max(6.6, map.getZoom()), { animate: false })
+    }
+  }, [active, focus])
+  useEffect(() => {
+    const m = mapRef.current,
+      group = L.layerGroup().addTo(m)
     function draw() {
       group.clearLayers()
-      for (const [p, position, offset] of separate(map, items)) {
-        const color = colors[p.category],
-          Icon = icons[p.category]
-        if (routes && p.route && map.getZoom() < 8) {
-          L.polyline(p.route, { interactive: false, color: '#fff', weight: 5, opacity: 0.9 }).addTo(
-            group,
-          )
-          L.polyline(p.route, { interactive: false, color, weight: 3, dashArray: '6 5' }).addTo(group)
+      marks.current = {}
+      const sorted = focus?.point
+        ? [...items].sort((a, b) => Number(b.id === focus.id) - Number(a.id === focus.id))
+        : items
+      for (const [p, position, offset] of separate(m, sorted)) {
+        if (options.routes && p.route && m.getZoom() <= 8) line(group, p)
+        if (offset) {
+          L.polyline([p.point, position], {
+            interactive: false,
+            color: colors[p.category],
+            weight: 1.45,
+          }).addTo(group)
+          L.circleMarker(p.point, {
+            radius: 2,
+            fillOpacity: 1,
+            weight: 0,
+            color: colors[p.category],
+            interactive: false,
+          }).addTo(group)
         }
-        if (offset)
-          L.polyline([p.point, position], { interactive: false, color, weight: 1.4 }).addTo(group)
         const marker = L.marker(position, {
-          keyboard: false,
-          icon: L.divIcon({
-            className: 'project-pin',
-            iconSize: [36, 36],
-            html: renderToStaticMarkup(
-              <a
-                href={p.official || wiki(p.title)}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={p.name + ' – avaa lähde'}
-                style={{ background: color }}
-              >
-                <Icon />
-              </a>,
-            ),
-          }),
+          icon: pin(p),
+          keyboard: !measure,
+          interactive: !measure,
+          riseOnHover: true,
         }).addTo(group)
         marks.current[p.id] = marker
-        const tip = document.createElement('div')
-        tip.innerHTML = renderToStaticMarkup(
-          <>
-            <b>
-              {p.name} <ArrowUpRight size={14} />
-            </b>
-            <button>
-              <Info size={14} /> Hanketiedot
-            </button>
-          </>,
+        const node = marker.getElement()
+        node.setAttribute('aria-label', p.name)
+        if (measure) continue
+        node.onkeydown = (e) => {
+          if (e.key === ' ' || e.key === 'Enter') {
+            e.preventDefault()
+            details(p)
+          }
+        }
+        const html = renderToStaticMarkup(
+          <div className="hoverbox">
+            <img src={image(p.photo)} alt="" />
+            <div>
+              <b>{p.name}</b>
+              <small>{p.location}</small>
+              <small>
+                {phases[p.phase]} · {p.metric}
+              </small>
+            </div>
+          </div>,
         )
-        tip.querySelector('button').onclick = (e) => {
-          e.stopPropagation()
-          onDetails(p)
-        }
-        marker.bindTooltip(tip, { direction: 'top', offset: [0, -13], interactive: true, opacity: 1 })
-        marker.getElement().oncontextmenu = (e) => {
-          e.preventDefault()
-          onDetails(p)
-        }
+        marker.bindTooltip(html, { direction: 'auto', offset: [17, 0], opacity: 1 })
+        marker.on('click', () => {
+          marker.closeTooltip()
+          details(p)
+        })
+        marker.on('contextmenu', (e) => {
+          L.DomEvent.preventDefault(e.originalEvent)
+          details(p)
+        })
+        if (p.id === focus?.id) node.classList.add('located')
       }
     }
     draw()
-    map.on('zoomend', draw)
+    if (focus?.point && !measure) marks.current[focus.id]?.openTooltip()
+    m.on('zoomend', draw)
     return () => {
-      map.off('zoomend', draw)
+      m.off('zoomend', draw)
       group.remove()
     }
-  }, [items, routes, onDetails])
+  }, [items, options.routes, details, measure, focus])
   useEffect(() => {
-    const m = marks.current[highlight]
-    if (!m) return
-    m.setZIndexOffset(5000).openTooltip()
+    const marker = marks.current[hover]
+    if (!marker || measure) return
+    marker.setZIndexOffset(1000).openTooltip()
+    marker.getElement()?.classList.add('located')
     return () => {
-      m.closeTooltip()
-      m.setZIndexOffset(0)
+      marker.closeTooltip()
+      marker.setZIndexOffset(0)
+      if (hover !== focus?.id) marker.getElement()?.classList.remove('located')
     }
-  }, [highlight, items])
+  }, [items, hover, measure, focus, zoom])
   useEffect(() => {
-    if (!focus) return
     const map = mapRef.current
-    map.setView(focus.point, Math.max(6.6, map.getZoom()), { animate: false })
-    marks.current[focus.id]?.openTooltip()
-  }, [focus])
+    if (!measure) {
+      setPoints([])
+      return
+    }
+    const mark = (e) => setPoints((prev) => [...prev, e.latlng])
+    map.on('click', mark)
+    map.doubleClickZoom.disable()
+    return () => {
+      map.off('click', mark)
+      map.doubleClickZoom.enable()
+    }
+  }, [measure])
+  useEffect(() => {
+    const map = mapRef.current,
+      g = L.layerGroup().addTo(map)
+    if (points.length) {
+      L.polyline(points, { color: '#152939', weight: 2, dashArray: '7 4', interactive: false }).addTo(g)
+      points.forEach((v, i) => {
+        const dot = L.circleMarker(v, {
+          radius: 5,
+          weight: 2,
+          color: '#142838',
+          fillColor: '#fff',
+          fillOpacity: 1,
+          interactive: false,
+        }).addTo(g)
+        if (i > 0)
+          dot
+            .bindTooltip(km(v.distanceTo(points[i - 1])), { permanent: true, direction: 'top' })
+            .openTooltip()
+      })
+    }
+    return () => g.remove()
+  }, [points])
+  const length = points.reduce((d, x, i) => d + (i ? x.distanceTo(points[i - 1]) : 0), 0)
   return (
-    <section className="map" aria-label="Intian hankekartta">
-      <div ref={ref} className="canvas" />
-      <div className="tools">
-        <button title={full ? 'Palauta sivupalkki' : 'Suurenna kartta'} onClick={() => setFull(!full)}>
-          {full ? <Minimize /> : <Maximize />}
+    <section className={'map' + (measure ? ' measuring' : '')} hidden={!active}>
+      <div ref={ref} className="canvas" aria-label="Intian hankekartta" />
+      <div className="zoom mapbox">
+        <button title="Lähennä (+)" onClick={() => api.current.zoom(0.75)}>
+          <Plus />
         </button>
-        <button title="Karttatasot" aria-expanded={layers} onClick={() => setLayers(!layers)}>
-          <Layers />
+        <button title="Loitonna (−)" onClick={() => api.current.zoom(-0.75)}>
+          <Minus />
         </button>
-        <div>
-          <button title="Lähennä" onClick={() => mapRef.current.zoomIn()}>
-            <Plus />
-          </button>
-          <button title="Loitonna" onClick={() => mapRef.current.zoomOut()}>
-            <Minus />
-          </button>
-        </div>
-        <button title="Näytä koko Intia" onClick={() => home(mapRef.current)}>
-          <LocateFixed />
+        <button title="Koko Intia (Home)" onClick={() => api.current.home()}>
+          <Crosshair />
         </button>
       </div>
-      {layers && (
-        <div className="layers float">
-          <strong>Karttatasot</strong>
-          {['Maasto', 'Katukartta'].map((name, i) => (
-            <button
-              key={i}
-              onClick={() => {
-                setFailure(false)
-                setStreets(!!i)
-                if (!i && zoom > 8) mapRef.current.setZoom(8)
-              }}
-            >
-              {name}
-              {+streetMode === i && <Check size={16} />}
-            </button>
-          ))}
-          <label>
-            <input type="checkbox" checked={routes} onChange={() => setRoutes(!routes)} /> Ohjeelliset
-            reitit
-          </label>
-        </div>
-      )}
       {failure && (
-        <button className="notice float" onClick={() => setFailure(false)}>
-          Katukartta ei latautunut. Yritä uudelleen.
+        <button className="mapbox warning" onClick={() => api.current.base(true)}>
+          Katukartta ei latautunut · Yritä uudelleen
         </button>
       )}
-      <div className="legend float">
-        {categories.map((name, i) => {
-          const Icon = icons[i]
-          return (
-            <button key={i} aria-pressed={filter === i} onClick={() => setFilter(filter === i ? -1 : i)}>
-              <i style={{ background: colors[i] }}>
-                <Icon />
-              </i>
-              {name}
-            </button>
-          )
-        })}
-      </div>
-      {!streetMode && <span className="attribution">© Natural Earth · Leaflet</span>}
+      {!items.length && (
+        <button className="mapbox warning" onClick={reset}>
+          Ei hakutuloksia · Tyhjennä rajaukset
+        </button>
+      )}
+      {measure && (
+        <div className="measure mapbox">
+          <Ruler />
+          {points.length < 2 ? (
+            points.length ? (
+              'Valitse seuraava piste'
+            ) : (
+              'Valitse alkupiste'
+            )
+          ) : (
+            <b>Yhteensä {km(length)}</b>
+          )}
+          <button
+            disabled={!points.length}
+            title="Poista viimeinen piste"
+            onClick={() => setPoints(points.slice(0, -1))}
+          >
+            <Undo2 />
+          </button>
+          <button onClick={() => setMeasure(false)} title="Lopeta mittaus">
+            <X />
+          </button>
+        </div>
+      )}
+      {options.legend && (
+        <div className="legend mapbox">
+          <button className="legend-head" aria-expanded={expand} onClick={() => setExpand(!expand)}>
+            Hanketyypit <ChevronDown size={14} />
+          </button>
+          {expand &&
+            categories.map((name, i) => {
+              const Icon = icons[i]
+              return (
+                <button key={i} aria-pressed={type === i} onClick={() => choose(type === i ? -1 : i)}>
+                  <i style={{ background: colors[i] }}>
+                    <Icon />
+                  </i>
+                  {name}
+                  {type === i && <Check size={14} />}
+                </button>
+              )
+            })}
+        </div>
+      )}
+      {!street && <span className="attribution">Natural Earth · Leaflet</span>}
     </section>
   )
 }

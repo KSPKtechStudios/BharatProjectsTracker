@@ -12,6 +12,7 @@ const hosts = new Set([
   'leafletjs.com',
   'creativecommons.org',
   'data.gov.in',
+  'energy.economictimes.indiatimes.com',
 ])
 function openSource(url) {
   const link = URL.parse(url)
@@ -31,6 +32,7 @@ function createWindow() {
     backgroundColor: '#f7f9fc',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   })
+  win.removeMenu()
   win.webContents.setWindowOpenHandler(({ url }) => {
     openSource(url)
     return { action: 'deny' }

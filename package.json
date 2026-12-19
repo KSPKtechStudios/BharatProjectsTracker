@@ -1,7 +1,7 @@
 {
   "name": "bharat-projects-tracker",
   "productName": "Bharat Tracker",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "main": "desktop/main.cjs",
@@ -10,7 +10,8 @@
     "build": "vite build --base ./",
     "preview": "vite preview",
     "start": "npm run build && electron .",
-    "package": "npm run build && electron-packager . BharatTracker --out=release --overwrite --ignore=\"^/(src|public|release|node_modules|[.]git|index.html)\""
+    "package": "npm run build && electron-packager . BharatTracker --out=release --overwrite --ignore=\"^/(src|scripts|public|release|node_modules|[.]git|index.html)\"",
+    "portable": "npm run build && node scripts/portable.mjs"
   },
   "devDependencies": {
     "@electron/packager": "^19.0.0",
