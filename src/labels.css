@@ -1,0 +1,67 @@
+.map-label span {
+  position: absolute;
+  text-align: center;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  color: #727c76;
+  text-shadow:
+    0 0 3px white,
+    0 0 5px white;
+  font-size: 12px;
+  font-weight: 630;
+  letter-spacing: 2.1px;
+}
+.nation span {
+  font-size: 19px;
+  letter-spacing: 6px;
+  color: #7a786e;
+}
+.small span {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+}
+.sea span {
+  color: #588ba7;
+  letter-spacing: 2.5px;
+  font:
+    italic 16px Georgia,
+    serif;
+  text-shadow: none;
+}
+.city span,
+.capital span {
+  font-size: 12px;
+  font-weight: 540;
+  letter-spacing: 0;
+  color: #505869;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 4px #fff,
+    0 1px 1px #fff;
+}
+.capital span {
+  font-size: 14px;
+  font-weight: 720;
+  color: #26344a;
+}
+.west span {
+  transform: translate(calc(-100% - 9px), -50%);
+}
+.east span {
+  transform: translate(10px, -50%);
+}
+.city:before,
+.capital:before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  border-radius: 100%;
+  position: absolute;
+  inset: -3px;
+  background: #818476;
+  border: 1px solid white;
+}
+.capital:before {
+  background: #384252;
+  box-shadow: 0 0 0 2px #384252;
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 48">
+  <title>Bharat Projects Tracker</title>
+  <rect width="96" height="48" rx="7" fill="#122842"/>
+  <g transform="translate(14 0) skewX(-12)" fill="#fff" fill-rule="evenodd">
+    <path fill="#ff9933" d="M0 4H79V8H0Z"/>
+    <path d="M0 11H19Q27 11 27 17Q27 21 23 23Q27 24 27 29Q27 37 18 37H0ZM8 17V21H17Q21 19 18 17ZM8 26V31H17Q21 29 18 26Z"/>
+    <path d="M30 11H48Q57 11 57 20Q57 29 48 29H38V37H30ZM38 17V23H46Q51 20 47 17Z"/>
+    <path d="M58 11H79V18H72V37H64V18H58Z"/>
+    <path fill="#24b573" d="M0 40H79V44H0Z"/>
+  </g>
+</svg>
