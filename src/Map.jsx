@@ -26,6 +26,7 @@ import { image } from "./photos";
 import relief from "./map/relief.webp";
 import roads from "./map/roads.json";
 import { categories, colors, phases } from "./projects";
+import { translate as t } from "./i18n";
 
 function Road() {
   return (
@@ -97,20 +98,6 @@ const labels = [
   [17.7, 83.3, "Visakhapatnam", "city east", 5.5],
 ];
 const regions = new Intl.DisplayNames("fi", { type: "region" });
-const worldLabels = countries.flatMap(({ properties: { code, x, y, rank } }) =>
-  /^[A-Z]{2}$/.test(code) &&
-  !["IN", "PK", "NP", "CN", "BT", "BD", "MM", "LK"].includes(code)
-    ? [
-        [
-          y,
-          x,
-          regions.of(code).toUpperCase(),
-          "small",
-          Math.max(1.6, 6 - Math.log2(Math.max(1, rank)) / 2),
-        ],
-      ]
-    : [],
-);
 const bounds = [
   [-85.05112878, -180],
   [85.05112878, 180],
@@ -118,11 +105,11 @@ const bounds = [
 function world(map) {
   map.invalidateSize();
   const { x, y } = map.getSize();
-  map.setView([15, 0], Math.max(0, Math.log2(Math.min(x / 256, y / 188))), {
+  map.setView([22, 78], Math.max(0, Math.log2(Math.min(x / 512, y / 376))), {
     animate: false,
   });
 }
-function basemap(map) {
+function basemap(map, initialLanguage = "fi") {
   const local = L.layerGroup();
   for (const [name, level] of [
     ["hillshade", 340],
@@ -163,12 +150,35 @@ function basemap(map) {
     opacity: 0.8,
   });
   const names = L.layerGroup().addTo(local);
-  function labelMap() {
+  function labelMap(locale = initialLanguage) {
     names.clearLayers();
     const z = map.getZoom();
     india.setStyle({ opacity: z > 8 ? 0 : 0.88, weight: z < 3 ? 1.4 : 2.1 });
     const used = [];
-    for (const [lat, lon, name, cls, min = 0] of [...labels, ...worldLabels]) {
+    const regionNames =
+      locale === "fi"
+        ? regions
+        : new Intl.DisplayNames(locale, { type: "region" });
+    const translatedWorld = countries.flatMap(
+      ({ properties: { code, x, y, rank } }) =>
+        /^[A-Z]{2}$/.test(code) &&
+        !["IN", "PK", "NP", "CN", "BT", "BD", "MM", "LK"].includes(code)
+          ? [
+              [
+                y,
+                x,
+                regionNames.of(code).toUpperCase(),
+                "small",
+                Math.max(1.6, 6 - Math.log2(Math.max(1, rank)) / 2),
+              ],
+            ]
+          : [],
+    );
+    for (const [lat, lon, sourceName, cls, min = 0] of [
+      ...labels,
+      ...translatedWorld,
+    ]) {
+      const name = t(sourceName, locale);
       if (z < 3.6 && min === 0) continue;
       if (
         map.getZoom() < min ||
@@ -211,7 +221,7 @@ function basemap(map) {
         '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     },
   );
-  return { local, streets, borders, names, network };
+  return { local, streets, borders, names, network, labelMap };
 }
 function home(map) {
   map.invalidateSize();
@@ -249,10 +259,16 @@ export const km = (meters) =>
 export const distance = (a, b) => L.latLng(a).distanceTo(b);
 
 function pin(p) {
+  const Icon = icons[p.category];
   return L.divIcon({
     className: "project-pin",
-    iconSize: [18, 18],
-    html: '<span style="background:' + colors[p.category] + '"></span>',
+    iconSize: [22, 22],
+    iconAnchor: [11, 11],
+    html: renderToStaticMarkup(
+      <span style={{ background: colors[p.category] }}>
+        <Icon aria-hidden="true" />
+      </span>,
+    ),
   });
 }
 function line(group, p, details, selected = false) {
@@ -363,6 +379,7 @@ export default function IndiaMap({
   api,
   onCursor,
   reset,
+  language,
 }) {
   const ref = useRef(null),
     mapRef = useRef(null),
@@ -378,7 +395,7 @@ export default function IndiaMap({
     const map = init(ref.current);
     world(map);
     mapRef.current = map;
-    base.current = basemap(map);
+    base.current = basemap(map, language);
     L.control.attribution({ prefix: false }).addTo(map);
     L.control
       .scale({ imperial: false, maxWidth: 100, position: "bottomright" })
@@ -419,6 +436,9 @@ export default function IndiaMap({
       map.remove();
     };
   }, []);
+  useEffect(() => {
+    base.current?.labelMap(language);
+  }, [language]);
   useEffect(() => {
     const b = base.current,
       m = mapRef.current;
@@ -536,7 +556,7 @@ export default function IndiaMap({
               <b>{p.name}</b>
               <small>{p.location}</small>
               <small>
-                {phases[p.phase]} · {p.metric}
+                {t(phases[p.phase], language)} · {p.metric}
               </small>
             </div>
           </div>,
@@ -637,18 +657,34 @@ export default function IndiaMap({
   );
   return (
     <section className={"map" + (measure ? " measuring" : "")} hidden={!active}>
-      <div ref={ref} className="canvas" aria-label="Intian hankekartta" />
+      <div
+        ref={ref}
+        className="canvas"
+        aria-label={t("Intian hankekartta", language)}
+      />
       <div className="zoom mapbox">
-        <button title="Lähennä (+)" onClick={() => api.current.zoom(0.75)}>
+        <button
+          title={t("Lähennä (+)", language)}
+          onClick={() => api.current.zoom(0.75)}
+        >
           <Plus />
         </button>
-        <button title="Loitonna (−)" onClick={() => api.current.zoom(-0.75)}>
+        <button
+          title={t("Loitonna (−)", language)}
+          onClick={() => api.current.zoom(-0.75)}
+        >
           <Minus />
         </button>
-        <button title="Koko Intia (Home)" onClick={() => api.current.home()}>
+        <button
+          title={t("Koko Intia", language) + " (Home)"}
+          onClick={() => api.current.home()}
+        >
           <Crosshair />
         </button>
-        <button title="Koko maailma" onClick={() => api.current.world()}>
+        <button
+          title={t("Koko maailma", language)}
+          onClick={() => api.current.world()}
+        >
           <Globe2 />
         </button>
       </div>
@@ -657,12 +693,12 @@ export default function IndiaMap({
           className="mapbox warning"
           onClick={() => api.current.base(true)}
         >
-          Katukartta ei latautunut · Yritä uudelleen
+          {t("Katukartta ei latautunut · Yritä uudelleen", language)}
         </button>
       )}
       {!items.length && (
         <button className="mapbox warning" onClick={reset}>
-          Ei hakutuloksia · Tyhjennä rajaukset
+          {t("Ei hakutuloksia · Tyhjennä rajaukset", language)}
         </button>
       )}
       {measure && (
@@ -670,21 +706,26 @@ export default function IndiaMap({
           <Ruler />
           {points.length < 2 ? (
             points.length ? (
-              "Valitse seuraava piste"
+              t("Valitse seuraava piste", language)
             ) : (
-              "Valitse alkupiste"
+              t("Valitse alkupiste", language)
             )
           ) : (
-            <b>Yhteensä {km(length)}</b>
+            <b>
+              {t("Yhteensä", language)} {km(length)}
+            </b>
           )}
           <button
             disabled={!points.length}
-            title="Poista viimeinen piste"
+            title={t("Poista viimeinen piste", language)}
             onClick={() => setPoints(points.slice(0, -1))}
           >
             <Undo2 />
           </button>
-          <button onClick={() => setMeasure(false)} title="Lopeta mittaus">
+          <button
+            onClick={() => setMeasure(false)}
+            title={t("Lopeta mittaus", language)}
+          >
             <X />
           </button>
         </div>
@@ -696,19 +737,19 @@ export default function IndiaMap({
             aria-expanded={expand}
             onClick={() => setExpand(!expand)}
           >
-            Hanketyypit <ChevronDown size={14} />
+            {t("Hanketyypit", language)} <ChevronDown size={14} />
           </button>
           {expand &&
             categories.map((name, i) => {
               return (
                 <button
                   key={i}
-                  title={name}
+                  title={t(name, language)}
                   aria-pressed={type === i}
                   onClick={() => choose(type === i ? -1 : i)}
                 >
                   <i style={{ background: colors[i] }}></i>
-                  {name}
+                  {t(name, language)}
                   {type === i && <Check size={14} />}
                 </button>
               );
@@ -717,19 +758,21 @@ export default function IndiaMap({
             <div className="route-key">
               <small>
                 {zoom > 10
-                  ? "Loitonna nähdäksesi reitit"
+                  ? t("Loitonna nähdäksesi reitit", language)
                   : zoom < 3.6
-                    ? "Lähennä Intiaan"
-                    : "Ohjeelliset reitit"}
+                    ? t("Lähennä Intiaan", language)
+                    : t("Ohjeelliset reitit", language)}
               </small>
               {[
-                ["rail", "Rautatie"],
-                ["road", "Maantie"],
+                ["rail", t("Rautatie", language)],
+                ["road", t("Maantie", language)],
               ].map(([key, title]) => (
                 <button
                   key={key}
                   aria-pressed={options[key]}
-                  title={title + " · Näytä tai piilota reitit"}
+                  title={
+                    title + " · " + t("Näytä tai piilota reitit", language)
+                  }
                   onClick={() => change(key, !options[key])}
                 >
                   <span className={key} />

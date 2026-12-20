@@ -1,8 +1,10 @@
 # Bharat Tracker
 
-Suomenkielinen työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.2 on 105 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset toteuttajaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
+Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.3 on 105 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
+
+Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta avautuu koko maailman näkymään Intia keskellä. Hankemerkeissä luokka näkyy sekä värinä että kuvakkeena. Yhtiöprofiileissa on lisensoitu logo silloin, kun sellainen on saatavilla; muissa käytetään tekstilyhennettä. Osa hankkeiden, henkilöiden ja yhtiöiden kuvausteksteistä on lähdeaineiston vuoksi suomeksi.
 
 - Valitse hanke kartalta, reittiviivalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
 - Kuvasta aukeaa suurennettava galleria. Henkilön nimeä painamalla löydät urapolun, hankekohtaiset roolit ja yhteiset hankkeet muiden henkilöiden kanssa. Voit rajata kartan henkilön hankkeisiin.

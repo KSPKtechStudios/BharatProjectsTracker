@@ -40,6 +40,8 @@ import credits from "./credits.json";
 import { Locator, coords, distance, km, icons } from "./Map";
 
 import { image } from "./photos";
+import { translate as t } from "./i18n";
+import { initialsForAgency, logoForAgency, logoCredits } from "./agencies";
 const format = (time) =>
   new Date(time).toLocaleString("fi-FI", {
     day: "numeric",
@@ -58,8 +60,8 @@ export function External({ href, children }) {
     </a>
   );
 }
-export function Save({ active, onClick }) {
-  const label = active ? "Poista tallennus" : "Tallenna hanke";
+export function Save({ active, onClick, language = "fi" }) {
+  const label = t(active ? "Poista tallennus" : "Tallenna hanke", language);
   return (
     <button
       className="save"
@@ -75,8 +77,12 @@ export function Save({ active, onClick }) {
     </button>
   );
 }
-export function Phase({ p }) {
-  return <span className={"phase phase" + p.phase}>{phases[p.phase]}</span>;
+export function Phase({ p, language = "fi" }) {
+  return (
+    <span className={"phase phase" + p.phase}>
+      {t(phases[p.phase], language)}
+    </span>
+  );
 }
 export function Portrait({ id }) {
   return credits[id] ? (
@@ -121,7 +127,14 @@ const frames = {
   feed: ["Lähdepäivitykset", RefreshCw],
   help: ["Ohje ja tietolähteet", Info],
 };
-export function WindowFrame({ type, name, close, back, children }) {
+export function WindowFrame({
+  type,
+  name,
+  close,
+  back,
+  children,
+  language = "fi",
+}) {
   const ref = useRef(null),
     drag = useRef(null);
   const [max, setMax] = useState(false);
@@ -162,7 +175,7 @@ export function WindowFrame({ type, name, close, back, children }) {
   return (
     <dialog
       ref={ref}
-      aria-label={title}
+      aria-label={t(title, language)}
       className={"window " + type + (max ? " maximized" : "")}
       onCancel={(e) => {
         e.preventDefault();
@@ -189,7 +202,7 @@ export function WindowFrame({ type, name, close, back, children }) {
           )}
           <Icon />
           <b>
-            {title}
+            {t(title, language)}
             {name && "   /   " + name}
           </b>
           <button
@@ -308,6 +321,7 @@ function CopyCoords({ point }) {
   );
 }
 function Project({ p, model }) {
+  const tr = (value) => t(value, model.language);
   const {
     open,
     details,
@@ -335,8 +349,8 @@ function Project({ p, model }) {
           <div>
             <div className="eyebrow">
               <Icon color={colors[p.category]} />
-              {categories[p.category]}
-              <i /> <Phase p={p} />
+              {tr(categories[p.category])}
+              <i /> <Phase p={p} language={model.language} />
             </div>
             <h1>{p.name}</h1>
             <span className="location">
@@ -345,7 +359,11 @@ function Project({ p, model }) {
             </span>
           </div>
           <div className="actiongroup">
-            <Save active={saved.includes(p.id)} onClick={() => toggle(p.id)} />
+            <Save
+              active={saved.includes(p.id)}
+              onClick={() => toggle(p.id)}
+              language={model.language}
+            />
             <button
               className="control"
               disabled={maxed}
@@ -357,21 +375,21 @@ function Project({ p, model }) {
             >
               <GitCompareArrows />
               {included
-                ? "Avaa vertailu"
+                ? tr("Avaa vertailu")
                 : maxed
-                  ? "Vertailu täynnä"
-                  : "Vertaa"}
+                  ? tr("Vertailu täynnä")
+                  : tr("Vertaa")}
             </button>
             <button className="control primary" onClick={() => locate(p)}>
               <Crosshair />
-              Näytä kartalla
+              {tr("Näytä kartalla")}
             </button>
           </div>
         </div>
         <div className="project-grid">
           <section>
             <Photos p={p} index={index} setIndex={set} open={open} />
-            <h3>Avainhenkilöt</h3>
+            <h3>{tr("Avainhenkilöt")}</h3>
             {!Object.keys(p.links).length && (
               <p>
                 Henkilöiden rooleja ei ole vahvistettu lähteistä. Toteuttajana
@@ -395,7 +413,7 @@ function Project({ p, model }) {
           </section>
           <section className="specs">
             <p>{p.summary}</p>
-            <h3>Tekniset tiedot</h3>
+            <h3>{tr("Tekniset tiedot")}</h3>
             <dl>
               {[
                 ["Laajuus", p.metric],
@@ -412,7 +430,7 @@ function Project({ p, model }) {
                 ([k, v]) =>
                   v && (
                     <div key={k}>
-                      <dt>{k}</dt>
+                      <dt>{tr(k)}</dt>
                       <dd>
                         {k === "Toteuttaja / omistaja" ? (
                           <button
@@ -431,15 +449,15 @@ function Project({ p, model }) {
               )}
             </dl>
             <div className="map-title">
-              <h3>Sijainti</h3>
+              <h3>{tr("Sijainti")}</h3>
               <CopyCoords point={p.point} />
             </div>
             <Locator project={p} />
             {p.route && (
-              <small>Karttaviiva kuvaa reitin suuntaa antavasti.</small>
+              <small>{tr("Karttaviiva kuvaa reitin suuntaa antavasti.")}</small>
             )}
             <details>
-              <summary>Lähimmät hankkeet</summary>
+              <summary>{tr("Lähimmät hankkeet")}</summary>
               {nearest.map((o) => (
                 <button key={o.id} className="near" onClick={() => details(o)}>
                   {o.name}
@@ -451,9 +469,11 @@ function Project({ p, model }) {
         </div>
       </div>
       <div className="win-foot">
-        <span>Lähteet</span>
-        {p.official && <External href={p.official}>Virallinen sivu</External>}
-        <External href={wiki(p.title)}>Wikipedia</External>
+        <span>{tr("Lähteet")}</span>
+        {p.official && (
+          <External href={p.official}>{tr("Virallinen sivu")}</External>
+        )}
+        <External href={wiki(p.title)}>{tr("Wikipedia")}</External>
         {entry && (
           <External href={diff(entry)}>
             Muokkaus {format(entry.timestamp)}
@@ -471,6 +491,7 @@ function Project({ p, model }) {
   );
 }
 function Person({ id, model }) {
+  const tr = (value) => t(value, model.language);
   const { all, details, byPerson, open } = model;
   const [name, role, title] = people[id],
     [bio, ...milestones] = histories[id];
@@ -498,14 +519,14 @@ function Person({ id, model }) {
             <div className="job">{role}</div>
             <p>{bio}</p>
             <button className="control primary" onClick={() => byPerson(id)}>
-              <MapPin /> Näytä hankkeet kartalla ({related.length})
+              <MapPin /> {tr("Näytä hankkeet kartalla")} ({related.length})
             </button>
           </div>
         </div>
         <div className="tabstrip">
           {["Hankkeet", "Urapolku", "Yhteiset hankkeet"].map((s) => (
             <button key={s} aria-pressed={s === segment} onClick={() => set(s)}>
-              {s}
+              {tr(s)}
             </button>
           ))}
         </div>
@@ -515,13 +536,13 @@ function Person({ id, model }) {
               <label className="search">
                 <Search />
                 <input
-                  placeholder="Rajaa henkilön hankkeita"
+                  placeholder={tr("Rajaa henkilön hankkeita")}
                   value={q}
                   onChange={(e) => search(e.target.value)}
                 />
               </label>
             )}
-            {!filtered.length && <p>Ei hakutuloksia.</p>}
+            {!filtered.length && <p>{tr("Ei hakutuloksia.")}</p>}
             {filtered.map((p) => (
               <button className="assoc" key={p.id} onClick={() => details(p)}>
                 <img className="thumb" src={image(p.photo)} alt="" />
@@ -547,11 +568,14 @@ function Person({ id, model }) {
         {segment === "Yhteiset hankkeet" && (
           <>
             <p>
-              Samat hankkeet voivat yhdistää henkilöitä eri vuosilta ja eri
-              tehtävistä.
+              {tr(
+                "Samat hankkeet voivat yhdistää henkilöitä eri vuosilta ja eri tehtävistä.",
+              )}
             </p>
             {!colleagues.length && (
-              <p>Muita henkilöitä ei ole kirjattu näihin hankkeisiin.</p>
+              <p>
+                {tr("Muita henkilöitä ei ole kirjattu näihin hankkeisiin.")}
+              </p>
             )}
             {colleagues.map((k) => (
               <div key={k} className="connection">
@@ -577,9 +601,11 @@ function Person({ id, model }) {
         {title.startsWith("https:") ? (
           <External href={title}>Lähde · The Economic Times</External>
         ) : (
-          <External href={wiki(title)}>Henkilöhistoria Wikipediassa</External>
+          <External href={wiki(title)}>
+            {tr("Henkilöhistoria Wikipediassa")}
+          </External>
         )}
-        <small>Tehtävät hankkeiden ajalta</small>
+        <small>{tr("Tehtävät hankkeiden ajalta")}</small>
       </div>
     </>
   );
@@ -587,40 +613,59 @@ function Person({ id, model }) {
 
 function Agency({ id, model }) {
   const related = model.all.filter((p) => p.agency === id);
+  const logo = logoForAgency(id);
+  const tr = (value) => t(value, model.language);
   return (
     <div className="win-scroll agency-body">
       <div className="profile agency-profile">
-        <div className="agency-symbol">
-          <Building2 />
+        <div className={"agency-symbol" + (logo ? " has-logo" : "")}>
+          {logo ? (
+            <img
+              src={globalThis.bharatLogos?.[logo] || "./logos/" + logo + ".png"}
+              alt={id}
+            />
+          ) : (
+            <b>{initialsForAgency(id)}</b>
+          )}
         </div>
         <div>
           <h1>{id}</h1>
           <div className="job">
-            Hanketietojen ilmoitettu toteuttaja tai omistaja
+            {tr("Hanketietojen ilmoitettu toteuttaja tai omistaja")}
           </div>
           <p>
-            Hankekohtainen merkintä perustuu koosteessa ilmoitettuun
-            toteuttajaan. Rooli ja vastuut voivat vaihdella hankkeen
-            vaiheittain.
+            {tr(
+              "Hankekohtainen merkintä perustuu koosteessa ilmoitettuun toteuttajaan. Rooli ja vastuut voivat vaihdella hankkeen vaiheittain.",
+            )}
           </p>
+          {logo && logoCredits[logo] && (
+            <a
+              className="logo-credit"
+              href={logoCredits[logo].source}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {tr("Logon lähde")} · {logoCredits[logo].license}
+            </a>
+          )}
           <button
             className="control primary"
             onClick={() => model.showGroup(related, id)}
           >
             <MapPin />
-            Näytä kartalla ({related.length})
+            {tr("Näytä hankkeet kartalla")} ({related.length})
           </button>
         </div>
       </div>
-      <h3 className="agency-heading">Yhteydessä olevat hankkeet</h3>
-      {!related.length && <p>Hankkeita ei ole kirjattu.</p>}
+      <h3 className="agency-heading">{tr("Yhteydessä olevat hankkeet")}</h3>
+      {!related.length && <p>{tr("Hankkeita ei ole kirjattu.")}</p>}
       {related.map((p) => (
         <button className="assoc" key={p.id} onClick={() => model.details(p)}>
           <img className="thumb" src={image(p.photo)} alt="" />
           <span>
             <b>{p.name}</b>
             <small>
-              {p.location} · {categories[p.category]}
+              {p.location} · {tr(categories[p.category])}
             </small>
           </span>
           <ChevronRight />
@@ -873,6 +918,7 @@ export function Window({ panel, model, back }) {
         type === "person" ? people[id][0] : type === "agency" ? id : p?.name
       }
       close={model.close}
+      language={model.language}
     >
       {type === "project" && <Project p={p} model={model} />}
       {type === "person" && <Person id={id} model={model} />}

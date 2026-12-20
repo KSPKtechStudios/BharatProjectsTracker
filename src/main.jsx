@@ -35,8 +35,6 @@ import {
   Crosshair,
   List,
   Maximize2,
-  Sun,
-  Moon,
   Globe2,
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
@@ -47,8 +45,10 @@ import { useFeed, read, save } from "./feed";
 import { image } from "./photos";
 import { Window, Phase, Save, Portrait } from "./Windows";
 import "./style.css";
+import { translate as t, languageNames } from "./i18n";
+import { initialsForAgency, logoForAgency } from "./agencies";
 
-const views = ["Kartta", "Hanketaulukko", "Henkilöt", "Profiilit"];
+const views = ["Kartta", "Hanketaulukko", "Henkilöt", "Yhtiöt ja urakoitsijat"];
 const viewIcons = [MapIcon, Table2, Users, Building2];
 const defaultLayers = {
   borders: true,
@@ -137,7 +137,15 @@ function Clock() {
     </div>
   );
 }
-function MenuBox({ title, icon: Icon, rows, menu, setMenu, id = title }) {
+function MenuBox({
+  title,
+  icon: Icon,
+  rows,
+  menu,
+  setMenu,
+  language,
+  id = title,
+}) {
   const ref = useRef(null);
   const active = menu === id;
   function keys(e) {
@@ -179,11 +187,11 @@ function MenuBox({ title, icon: Icon, rows, menu, setMenu, id = title }) {
     >
       <button
         aria-expanded={active}
-        title={title}
+        title={t(title, language)}
         onClick={() => setMenu(active ? null : id)}
       >
         {Icon && <Icon />}
-        <span>{title}</span>
+        <span>{t(title, language)}</span>
         {Icon && <ChevronDown />}
       </button>
       {active && (
@@ -203,7 +211,7 @@ function MenuBox({ title, icon: Icon, rows, menu, setMenu, id = title }) {
                 }}
               >
                 {Symbol ? <Symbol /> : <i />}
-                {label}
+                {t(label, language)}
                 <kbd>{short}</kbd>
               </button>
             );
@@ -213,50 +221,59 @@ function MenuBox({ title, icon: Icon, rows, menu, setMenu, id = title }) {
     </div>
   );
 }
-function Select({ label, options, value, set }) {
+function Select({ label, options, value, set, language }) {
   return (
     <label className="select">
-      <span>{options[value] || label}</span>
+      <span>
+        {value === -1 ? t(label, language) : t(options[value], language)}
+      </span>
       <ChevronDown />
       <select
         value={value}
-        aria-label={label}
+        aria-label={t(label, language)}
         onChange={(e) => set(+e.target.value)}
       >
-        <option value={-1}>{label}</option>
+        <option value={-1}>{t(label, language)}</option>
         {options.map((name, i) => (
           <option key={i} value={i}>
-            {name}
+            {t(name, language)}
           </option>
         ))}
       </select>
     </label>
   );
 }
-function Status({ feed, items, cursor, measure, tab, count }) {
+function Status({ feed, items, cursor, measure, tab, count, language }) {
   return (
     <footer className="status">
       <span>
         <i className={feed.state} />
         {feed.state === "offline"
-          ? "Paikallinen aineisto"
+          ? t("Paikallinen aineisto", language)
           : feed.state === "ready"
-            ? feed.count + " lähdettä tarkistettu"
-            : "Haetaan lähteitä…"}
+            ? feed.count + " " + t("lähdettä tarkistettu", language)
+            : t("Haetaan lähteitä…", language)}
       </span>
       <span>
         {tab === 2
-          ? count + " henkilöä"
+          ? count + " " + t("henkilöä", language)
           : tab === 3
-            ? count + " toteuttajaa"
-            : items.length + " / " + projects.length + " hanketta"}
+            ? count + " " + t("toteuttajaa", language)
+            : items.length +
+              " / " +
+              projects.length +
+              " " +
+              t("hanketta", language)}
       </span>
       {tab === 0 && (
         <>
           <span className="status-hint">
             {measure
-              ? "Mittaustila · Valitse pisteet kartalta · Esc lopettaa"
-              : "Valitse hanke kartalta tai luettelosta"}
+              ? t(
+                  "Mittaustila · Valitse pisteet kartalta · Esc lopettaa",
+                  language,
+                )
+              : t("Valitse hanke kartalta tai luettelosta", language)}
           </span>
           <span className="position right" ref={cursor}>
             WGS 84
@@ -276,11 +293,12 @@ function SortIcon({ field, sort }) {
 }
 function App() {
   const feed = useFeed();
-  const [dark, setDark] = useState(() => read("theme", "light") === "dark");
+  const [language, setLanguage] = useState(() => read("language", "fi"));
+  const tr = (value) => t(value, language);
   useEffect(() => {
-    document.documentElement.dataset.theme = dark ? "dark" : "light";
-    save("theme", dark ? "dark" : "light");
-  }, [dark]);
+    document.documentElement.lang = language;
+    save("language", language);
+  }, [language]);
   const [tab, setTab] = useState(0),
     [q, setQ] = useState(""),
     [personQ, setPersonQ] = useState("");
@@ -327,9 +345,10 @@ function App() {
     () =>
       projects.map((p) => ({
         ...p,
+        name: language === "fi" ? p.name : p.title || p.name,
         phase: feed.items[p.id]?.phase ?? p.phase,
       })),
-    [feed.items],
+    [feed.items, language],
   );
   const items = useMemo(() => {
     const words = searchText(q).trim().split(/\s+/);
@@ -384,7 +403,7 @@ function App() {
         " " +
         projects
           .filter((p) => p.agency === name)
-          .map((p) => p.name + " " + p.location)
+          .map((p) => p.name + " " + p.title + " " + p.location)
           .join(" "),
     ).includes(searchText(q.trim())),
   );
@@ -655,6 +674,7 @@ function App() {
     compare,
     addToComparison,
     exportCsv,
+    language,
   };
   const filtered = !!(q || type !== -1 || status !== -1 || group || onlySaved);
   const search = (
@@ -664,13 +684,13 @@ function App() {
         ref={input}
         value={tab === 2 ? personQ : q}
         onChange={(e) => (tab === 2 ? setPersonQ : setQ)(e.target.value)}
-        placeholder={
+        placeholder={tr(
           tab === 2
             ? "Hae henkilöä tai hanketta"
             : tab === 3
               ? "Hae toteuttajaa tai hanketta"
-              : "Hae hanketta tai sijaintia"
-        }
+              : "Hae hanketta tai sijaintia",
+        )}
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             if (tab === 2 && directory.length)
@@ -683,7 +703,7 @@ function App() {
       />
       {(tab === 2 ? personQ : q) ? (
         <button
-          title="Tyhjennä haku"
+          title={tr("Tyhjennä haku")}
           onClick={() => (tab === 2 ? setPersonQ("") : setQ(""))}
         >
           <X />
@@ -704,12 +724,14 @@ function App() {
               value={type}
               set={setType}
               options={categories}
+              language={language}
             />
             <Select
               label="Kaikki tilat"
               value={status}
               set={setStatus}
               options={phases}
+              language={language}
             />
           </div>
           {group && (
@@ -720,7 +742,7 @@ function App() {
           )}
           {filtered && (
             <button className="reset" onClick={reset}>
-              Poista rajaukset
+              {tr("Poista rajaukset")}
             </button>
           )}
         </>
@@ -732,11 +754,11 @@ function App() {
       <Search />
       <strong>
         {onlySaved && !saved.length
-          ? "Ei tallennettuja hankkeita"
-          : "Ei hakutuloksia"}
+          ? tr("Ei tallennettuja hankkeita")
+          : tr("Ei hakutuloksia")}
       </strong>
       <button className="control" onClick={reset}>
-        Tyhjennä rajaukset
+        {tr("Tyhjennä rajaukset")}
       </button>
     </div>
   );
@@ -762,6 +784,7 @@ function App() {
               rows={rows}
               menu={menu}
               setMenu={setMenu}
+              language={language}
             />
           ))}
         </div>
@@ -769,24 +792,28 @@ function App() {
           <button
             className="sources"
             onClick={() => open({ type: "feed" })}
-            title="Lähdepäivitykset"
+            title={tr("Lähdepäivitykset")}
           >
             <i className={feed.state} />
-            {feed.state === "offline" ? "Paikallinen" : "Päivitykset"}
+            {feed.state === "offline" ? tr("Paikallinen") : tr("Päivitykset")}
           </button>
           <Clock />
+          <label className="language-select" title={tr("Vaihda kieltä")}>
+            <span>{tr("Kieli")}</span>
+            <select
+              value={language}
+              aria-label={tr("Kieli")}
+              onChange={(e) => setLanguage(e.target.value)}
+            >
+              {Object.entries(languageNames).map(([code, name]) => (
+                <option key={code} value={code}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
           <button
-            className="theme-toggle"
-            title={dark ? "Vaihda vaaleaan tilaan" : "Vaihda tummaan tilaan"}
-            aria-label={
-              dark ? "Vaihda vaaleaan tilaan" : "Vaihda tummaan tilaan"
-            }
-            onClick={() => setDark(!dark)}
-          >
-            {dark ? <Sun /> : <Moon />}
-          </button>
-          <button
-            title="Ohje ja tietolähteet"
+            title={tr("Ohje ja tietolähteet")}
             onClick={() => open({ type: "help" })}
           >
             <Info />
@@ -796,7 +823,7 @@ function App() {
       <div className="toolbar">
         <button
           className="side-toggle"
-          title="Näytä tai piilota hankeluettelo"
+          title={tr("Näytä tai piilota hankeluettelo")}
           onClick={() => {
             if (innerWidth <= 780) {
               setSide(true);
@@ -818,32 +845,33 @@ function App() {
                 title={name + " (" + (i + 1) + ")"}
               >
                 <Icon />
-                {name}
+                {tr(name)}
               </button>
             );
           })}
         </nav>
         <i />
         <button
-          title="Vain tallennetut"
+          title={tr("Vain tallennetut")}
           className="saved"
           aria-pressed={onlySaved}
           onClick={showSaved}
         >
           <Bookmark />
           <span>
-            Tallennetut{saved.length ? " (" + saved.length + ")" : ""}
+            {tr("Tallennetut")}
+            {saved.length ? " (" + saved.length + ")" : ""}
           </span>
         </button>
         <i />
         <button
           className="fit"
-          title="Sovita kartta tuloksiin"
+          title={tr("Sovita tuloksiin")}
           onClick={() => mapCommand("fit")}
           disabled={!items.length}
         >
           <SquareDashed />
-          <span>Sovita</span>
+          <span>{tr("Sovita")}</span>
         </button>
         <MenuBox
           title="Karttatasot"
@@ -852,23 +880,24 @@ function App() {
           id="layers"
           menu={menu}
           setMenu={setMenu}
+          language={language}
         />
         <button
-          title="Mittaa etäisyys (M)"
+          title={tr("Mittaa etäisyys") + " (M)"}
           onClick={toggleMeasure}
           aria-pressed={measure}
         >
           <Ruler />
-          <span>Mittaa</span>
+          <span>{tr("Mittaa")}</span>
         </button>
         <div className="right" />
         <button
           className="compare"
-          title="Vertaa hankkeita (V)"
+          title={tr("Vertaa hankkeita") + " (V)"}
           onClick={() => open({ type: "comparison" })}
         >
           <GitCompareArrows />
-          <span>Vertaa</span>
+          <span>{tr("Vertaa")}</span>
           {compare.length > 0 && <b>{compare.length}</b>}
         </button>
         <i />
@@ -923,13 +952,14 @@ function App() {
                     <span>
                       <b title={p.name}>{p.name}</b>
                       <small title={p.location}>{p.location}</small>
-                      <Phase p={p} />
+                      <Phase p={p} language={language} />
                     </span>
                   </button>
                   <div className="row-actions">
                     <Save
                       active={saved.includes(p.id)}
                       onClick={() => toggle(p.id)}
+                      language={language}
                     />
                     <button
                       className="target"
@@ -990,12 +1020,13 @@ function App() {
           setMeasure={setMeasure}
           onCursor={setCursor}
           reset={reset}
+          language={language}
         />
         {tab !== 0 && (
           <section className="directory">
             <div className="directory-top">
               <h1>
-                {views[tab]}{" "}
+                {tr(views[tab])}{" "}
                 <small>
                   {tab === 2
                     ? directory.length
@@ -1014,7 +1045,7 @@ function App() {
                       {columns.map(([label], i) => (
                         <th key={label}>
                           <button onClick={() => order(i)}>
-                            {label}
+                            {tr(label)}
                             <SortIcon sort={sort} field={i} />
                           </button>
                         </th>
@@ -1037,11 +1068,11 @@ function App() {
                           <td>
                             <span className="category">
                               <Icon color={colors[p.category]} />
-                              {categories[p.category]}
+                              {tr(categories[p.category])}
                             </span>
                           </td>
                           <td>
-                            <Phase p={p} />
+                            <Phase p={p} language={language} />
                           </td>
                           <td>{p.metric}</td>
                           <td>{p.cost || "—"}</td>
@@ -1051,6 +1082,7 @@ function App() {
                               <Save
                                 active={saved.includes(p.id)}
                                 onClick={() => toggle(p.id)}
+                                language={language}
                               />
                               <button
                                 onClick={() => locate(p)}
@@ -1106,8 +1138,11 @@ function App() {
                 <div className="people-list">
                   {agencyDirectory.map((name) => {
                     const related = projects.filter((p) => p.agency === name);
+                    const logo = logoForAgency(name);
                     const typeNames = [
-                      ...new Set(related.map((p) => categories[p.category])),
+                      ...new Set(
+                        related.map((p) => t(categories[p.category], language)),
+                      ),
                     ].join(" · ");
                     return (
                       <button
@@ -1116,14 +1151,27 @@ function App() {
                         onClick={() => showAgency(name)}
                       >
                         <span className="agency-symbol">
-                          <Building2 />
+                          {logo ? (
+                            <img
+                              src={
+                                globalThis.bharatLogos?.[logo] ||
+                                "./logos/" + logo + ".png"
+                              }
+                              alt={name}
+                            />
+                          ) : (
+                            <b>{initialsForAgency(name)}</b>
+                          )}
                         </span>
                         <span>
                           <b>{name}</b>
                           <small>{typeNames}</small>
                           <span>
                             {related.length}{" "}
-                            {related.length === 1 ? "hanke" : "hanketta"}
+                            {t(
+                              related.length === 1 ? "hanke" : "hanketta",
+                              language,
+                            )}
                           </span>
                         </span>
                         <ChevronRight />
@@ -1144,6 +1192,7 @@ function App() {
         measure={measure}
         tab={tab}
         count={tab === 2 ? directory.length : agencyDirectory.length}
+        language={language}
       />
       {panels.map((panel, i) => (
         <Window key={panel.key} panel={panel} model={model} back={i > 0} />
