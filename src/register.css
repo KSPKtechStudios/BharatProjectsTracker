@@ -1,0 +1,263 @@
+/* The register has its own legacy desktop chrome. Keep the application
+   navigation outside this scope, even when a record is open. */
+.directory.register,
+.window.classic {
+  --chrome: #e1e3e5;
+  --caption: linear-gradient(90deg, #103568, #396b98);
+  --raised: inset 1px 1px white, inset -1px -1px #88939c;
+  --inset: inset 1px 1px #81909b, 1px 1px white;
+  --ink: #182736;
+  --blue: #103e79;
+  --sub: #44586a;
+  --line: #b8c2cb;
+  color: var(--ink);
+  font:
+    14px Tahoma,
+    Arial,
+    "Noto Sans Devanagari",
+    sans-serif;
+  accent-color: var(--blue);
+}
+.directory.register {
+  background: var(--chrome);
+  padding: 5px;
+  box-shadow: inset 0 1px white;
+}
+.register-caption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--caption);
+  color: white;
+  padding: 4px 5px 4px 9px;
+}
+.register-caption h1 {
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: bold;
+}
+.register-caption span {
+  font: 12px var(--mono);
+  padding-inline: 6px;
+  border-left: 1px solid #ffffff80;
+}
+.register-caption button {
+  margin-left: auto;
+  width: 25px;
+  height: 22px;
+}
+.register-caption button svg {
+  width: 15px;
+  height: 15px;
+}
+.register-caption button,
+.directory .thumbnail-toggle,
+.window.classic :is(.titlebar button, .control) {
+  border-radius: 0;
+  color: #18263a;
+  background: var(--chrome);
+  box-shadow: var(--raised);
+  border: 1px solid transparent;
+  border-right-color: #596674;
+  border-bottom-color: #596674;
+  transition: none;
+}
+.register .directory-top {
+  padding: 7px 3px 8px;
+  gap: 8px;
+  background: var(--chrome);
+  border: 0;
+}
+.register .directory-top .filters {
+  flex: 1;
+  gap: 6px;
+}
+.register .directory-top :is(.search, .select),
+.window.comparison .chooser select {
+  border: 1px solid #a4acb5;
+  background: white;
+  box-shadow: var(--inset);
+  height: 29px;
+  font-size: 13px;
+  border-radius: 0;
+}
+.register .directory-top :is(.search, .select):focus-within {
+  outline: 2px solid #174b81;
+  outline-offset: -1px;
+}
+.directory .thumbnail-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  padding: 0 10px;
+  height: 29px;
+  cursor: pointer;
+}
+.thumbnail-toggle input {
+  margin: 0;
+}
+.directory .thumbnail-toggle:hover,
+.register-caption button:hover {
+  background: #f8fafc;
+}
+.directory .thumbnail-toggle:has(input:checked) {
+  box-shadow: var(--inset);
+  background: #eff3f7;
+}
+.register .data-wrap {
+  border: 1px solid #8a97a3;
+  box-shadow: 1px 1px white;
+  background: white;
+  scrollbar-color: #a1acb7 #e6eaef;
+  scrollbar-width: auto;
+}
+.datatable {
+  font-size: 13px;
+  line-height: 1.28;
+}
+.datatable th,
+.window.comparison th {
+  color: #1e3040;
+  background: var(--chrome);
+  box-shadow: var(--raised);
+  border: 0;
+  font-size: 13px;
+}
+.datatable th {
+  padding: 0 9px;
+  height: 30px;
+}
+.datatable th button {
+  gap: 10px;
+  height: 29px;
+  border-radius: 0;
+}
+.datatable th[aria-sort] {
+  background: #cfdeed;
+  color: #0a3b6d;
+}
+.datatable th:hover {
+  background: #e8eff5;
+}
+.datatable td {
+  border-color: #cdd5dc;
+  padding: 4px 9px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.datatable tbody tr:nth-child(even) {
+  background: #f3f6f9;
+}
+.datatable tbody tr:is(:hover, :focus-within) {
+  background: #dcecff;
+}
+.datatable td:first-child {
+  position: sticky;
+  left: 0;
+  background: #e9edf1;
+  border-right: 1px solid #a9b5c1;
+  white-space: nowrap;
+  box-shadow: inset 1px 0 white;
+}
+.datatable thead th:first-child {
+  left: 0;
+  z-index: 2;
+}
+.datatable td:first-child code {
+  font: 12px var(--mono);
+  color: #28466b;
+}
+.datatable tbody tr:is(:hover, :focus-within) td:first-child {
+  background: #174d80;
+}
+.datatable tbody tr:is(:hover, :focus-within) code {
+  color: white;
+}
+.datatable .table-project {
+  font-weight: 600;
+  gap: 8px;
+  color: #14375c;
+}
+.datatable .table-project:hover {
+  text-decoration: underline;
+}
+.datatable .table-project img {
+  border-radius: 0;
+  border: 1px solid #9faab5;
+}
+.datatable :is(.phase:before, .table-actions button) {
+  border-radius: 0;
+}
+.datatable .phase {
+  font-size: 12px;
+}
+.datatable .table-actions button {
+  color: #355776;
+  height: 23px;
+}
+.datatable .table-actions button:hover {
+  background: white;
+  box-shadow: var(--raised);
+}
+
+/* The same project opened from the map uses the normal detail window. */
+.window.classic {
+  border-radius: 0;
+  border: 1px solid #52616f;
+  padding: 3px;
+  background: var(--chrome);
+  box-shadow:
+    var(--raised),
+    3px 4px 0 #14274050;
+}
+.window.classic .window-body {
+  background: white;
+}
+.window.classic .titlebar {
+  background: var(--caption);
+  height: 30px;
+  padding: 3px 4px 3px 9px;
+  gap: 4px;
+  font-size: 13px;
+  color: white;
+}
+.window.classic .titlebar b {
+  font-weight: bold;
+  margin-left: 4px;
+}
+.window.classic .titlebar button {
+  height: 22px;
+  width: 25px;
+  margin-left: 0;
+}
+.window.classic :is(.win-foot, .tabstrip) {
+  background: var(--chrome);
+  border-top: 1px solid #8f9ba6;
+  box-shadow: inset 0 1px white;
+}
+.window.classic :is(.titlebar button, .control):hover {
+  background: white;
+  color: var(--blue);
+}
+.window.classic .control.primary {
+  background: #154779;
+  color: white;
+  box-shadow: inset 1px 1px #6693bd;
+}
+.window.classic .titlebar .close:hover {
+  background: #ad2533;
+  color: white;
+  box-shadow: none;
+}
+@media (max-width: 780px) {
+  .register .directory-top .filters {
+    flex-basis: 100%;
+  }
+  .directory.register .picks {
+    flex: 1 1 270px;
+  }
+  .directory.register .search {
+    min-width: 170px;
+  }
+}

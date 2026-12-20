@@ -132,6 +132,7 @@ const frames = {
 };
 export function WindowFrame({
   type,
+  classic,
   name,
   close,
   back,
@@ -180,7 +181,12 @@ export function WindowFrame({
     <dialog
       ref={ref}
       aria-label={t(title, language)}
-      className={"window " + type + (max ? " maximized" : "")}
+      className={
+        "window " +
+        type +
+        (classic ? " classic" : "") +
+        (max ? " maximized" : "")
+      }
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -895,6 +901,10 @@ export function Window({ panel, model, back }) {
   return (
     <WindowFrame
       type={type}
+      classic={
+        type === "comparison" ||
+        (model.inRegister && ["project", "person", "agency"].includes(type))
+      }
       back={back}
       name={
         type === "person" ? people[id][0] : type === "agency" ? id : p?.name

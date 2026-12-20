@@ -8,6 +8,7 @@ import "leaflet/dist/leaflet.css";
 import {
   ArrowLeft,
   ArrowRight,
+  Layers,
   TrainFront,
   Plane,
   Anchor,
@@ -838,6 +839,7 @@ export default function IndiaMap({
           aria-expanded={layerPanel}
           onClick={() => setLayerPanel(!layerPanel)}
         >
+          <Layers aria-hidden="true" />
           {t("Verkkotasot", language)} <ChevronDown />
         </button>
         {layerPanel && (

@@ -55,9 +55,11 @@ import { image } from "./photos";
 import { Window, Phase, Save, Portrait } from "./Windows";
 import "./style.css";
 import "./workstation.css";
+import "./register.css";
 import { translate as t, languageNames } from "./i18n";
 import { initialsForAgency, logoForAgency } from "./agencies";
 
+const defaultSidebarWidth = 366;
 const views = ["Kartta", "Hanketaulukko", "Henkilöt", "Yhtiöt ja urakoitsijat"];
 const viewIcons = [MapIcon, Table2, Users, Building2];
 const defaultLayers = {
@@ -94,6 +96,7 @@ const searchText = (s) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 const columns = [
+  ["ID", projectCode],
   ["Hanke", (p) => p.name],
   ["Alue", (p) => p.location],
   ["Tyyppi", (p) => categories[p.category]],
@@ -102,9 +105,9 @@ const columns = [
   ["Kustannusarvio", (p) => p.cost || ""],
   ["Toteuttaja", (p) => p.agency],
 ];
+const nameColumn = columns.findIndex(([label]) => label === "Hanke");
 function writeCsv(items, tr) {
   const csv = [
-    ["ID", projectCode],
     ...columns,
     ["Leveysaste", (p) => p.point[0]],
     ["Pituusaste", (p) => p.point[1]],
@@ -330,10 +333,11 @@ function App() {
     [onlySaved, setOnlySaved] = useState(false);
   const [group, setGroup] = useState(null),
     [saved, setSaved] = useState(() => migrateBookmarks(read("bookmarks", [])));
+  const [thumbnails, setThumbnails] = useState(false);
   const [sort, setSort] = useState({ field: -1, descending: false }),
     [compare, setCompare] = useState([]);
   const [side, setSide] = useState(true),
-    [width, setWidth] = useState(() => read("sidebar", 345));
+    [width, setWidth] = useState(() => read("sidebar", defaultSidebarWidth));
   const [mobile, setMobile] = useState(false),
     [hover, setHover] = useState(null);
   const [panels, setPanels] = useState([]),
@@ -421,7 +425,7 @@ function App() {
           y = value(b);
         if (!x || !y) return Number(!x) - Number(!y);
         const delta =
-          sort.field === 5
+          columns[sort.field][0] === "Kustannusarvio"
             ? parseFloat(x.replaceAll(" ", "").replace(",", ".")) -
               parseFloat(y.replaceAll(" ", "").replace(",", "."))
             : x.localeCompare(y, language, { numeric: true });
@@ -719,6 +723,7 @@ function App() {
     Ohje: [["Käyttö ja tietolähteet", () => open({ type: "help" }), Info]],
   };
   const model = {
+    inRegister: tab === 1,
     open,
     close,
     all,
@@ -996,11 +1001,11 @@ function App() {
               <b>{items.length}</b>
               <button
                 title={tr("Järjestä nimen mukaan")}
-                aria-pressed={sort.field === 0}
+                aria-pressed={sort.field === nameColumn}
                 className="right"
-                onClick={() => order(0)}
+                onClick={() => order(nameColumn)}
               >
-                <SortIcon field={0} sort={sort} />
+                <SortIcon field={nameColumn} sort={sort} />
               </button>
               <button
                 title={tr("Piilota sivupalkki")}
@@ -1022,14 +1027,14 @@ function App() {
                   onMouseLeave={() => setHover(null)}
                 >
                   <button className="row-body" onClick={() => details(p)}>
-                    <span className="thumb">
-                      <img alt="" src={image(p.photo)} />
-                      <code>{projectCode(p)}</code>
-                    </span>
+                    <img alt="" loading="lazy" src={image(p.photo)} />
                     <span>
                       <b title={p.name}>{p.name}</b>
                       <small title={p.location}>{p.location}</small>
-                      <Phase p={p} language={language} />
+                      <span className="row-meta">
+                        <Phase p={p} language={language} />
+                        <code>{projectCode(p)}</code>
+                      </span>
                     </span>
                   </button>
                   <div className="row-actions">
@@ -1065,8 +1070,8 @@ function App() {
               }}
               onPointerUp={() => save("sidebar", width)}
               onDoubleClick={() => {
-                setWidth(345);
-                save("sidebar", 345);
+                setWidth(defaultSidebarWidth);
+                save("sidebar", defaultSidebarWidth);
               }}
             />
           </aside>
@@ -1102,27 +1107,63 @@ function App() {
           language={language}
         />
         {tab !== 0 && (
-          <section className="directory">
-            <div className="directory-top">
-              <h1>
-                {tr(views[tab])}{" "}
-                <small>
-                  {tab === 2
-                    ? directory.length
-                    : tab === 3
-                      ? agencyDirectory.length
-                      : items.length}
-                </small>
-              </h1>
-              {filters}
-            </div>
+          <section className={tab === 1 ? "directory register" : "directory"}>
+            {tab === 1 ? (
+              <>
+                <div className="register-caption">
+                  <Table2 aria-hidden="true" />
+                  <h1>{tr("Hankerekisteri")}</h1>
+                  <span>
+                    {items.length} / {projects.length}
+                  </span>
+                  <button
+                    onClick={() => go(0)}
+                    title={tr("Takaisin kartalle")}
+                    aria-label={tr("Takaisin kartalle")}
+                  >
+                    <X />
+                  </button>
+                </div>
+                <div className="directory-top">
+                  {filters}
+                  <label className="thumbnail-toggle">
+                    <input
+                      type="checkbox"
+                      checked={thumbnails}
+                      onChange={(e) => setThumbnails(e.target.checked)}
+                    />
+                    {tr("Pienoiskuvat")}
+                  </label>
+                </div>
+              </>
+            ) : (
+              <div className="directory-top">
+                <h1>
+                  {tr(views[tab])}{" "}
+                  <small>
+                    {tab === 2 ? directory.length : agencyDirectory.length}
+                  </small>
+                </h1>
+                {filters}
+              </div>
+            )}
             {tab === 1 ? (
               <div className="data-wrap">
                 <table className="datatable">
                   <thead>
                     <tr>
                       {columns.map(([label], i) => (
-                        <th key={label}>
+                        <th
+                          key={label}
+                          scope="col"
+                          aria-sort={
+                            sort.field === i
+                              ? sort.descending
+                                ? "descending"
+                                : "ascending"
+                              : undefined
+                          }
+                        >
                           <button onClick={() => order(i)}>
                             {tr(label)}
                             <SortIcon sort={sort} field={i} />
@@ -1138,9 +1179,17 @@ function App() {
                       return (
                         <tr key={p.id} onClick={() => details(p)}>
                           <td>
+                            <code>{projectCode(p)}</code>
+                          </td>
+                          <td>
                             <button className="table-project">
-                              <img alt="" src={image(p.photo)} />
-                              <code>{projectCode(p)}</code>
+                              {thumbnails && (
+                                <img
+                                  alt=""
+                                  loading="lazy"
+                                  src={image(p.photo)}
+                                />
+                              )}
                               {p.name}
                             </button>
                           </td>

@@ -1,6 +1,6 @@
 # Bharat Tracker
 
-Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.6 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
+Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.7 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
 
@@ -9,6 +9,7 @@ Oletuskieli on englanti. Valittavissa ovat myös suomi, hindi ja ranska. Aiemman
 - Valitse hanke kartalta, reittiviivalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
 - Kuvasta aukeaa suurennettava galleria. Henkilön nimeä painamalla löydät urapolun, hankekohtaiset roolit ja yhteiset hankkeet muiden henkilöiden kanssa. Voit rajata kartan henkilön hankkeisiin.
 - Vaihda karttaan, hanketaulukkoon, henkilöihin ja toteuttajaprofiileihin yläreunan välilehdistä. Ctrl + K siirtää kohdistuksen hakuun. Hae esimerkiksi osavaltion, henkilön, viraston tai yrityksen nimellä.
+- Hanketaulukko avaa tiiviin rekisterin. Lajittele sarakeotsikoista, valitse Pienoiskuvat kuvien näyttämiseksi ja palaa kartalle rekisterin otsikkopalkin sulkemispainikkeesta. Rekisterin tietueikkunat ja vertailu käyttävät perinteistä ulkoasua.
 - Avaa vertailu V-näppäimellä tai valitse Vertaa hanketiedoissa. Valitse enintään kolme hanketta. Voit näyttää tulokset kartalla tai viedä ne CSV-tiedostoon.
 - Karttatasot-valikosta valitset katukartan, maaston ja aineistot. Kartan ohjaimella siirryt koko maailmaan tai koko Intiaan. Intian ulkoraja erottuu maailmankartalla. Reittiselitteestä näytät ja piilotat rautatie- ja tiehankkeita erikseen. M käynnistää etäisyysmittauksen. Home palauttaa koko Intian näkymän.
 - Kirjanmerkit ja viimeisin onnistunut lähdehaku tallentuvat paikallisesti. Työpöytäsovelluksen ja verkkoversion tallennukset ovat erilliset.
@@ -18,7 +19,7 @@ Oletuskieli on englanti. Valittavissa ovat myös suomi, hindi ja ranska. Aiemman
 
 Avaa kartan vasemman yläkulman Infrastructure-valikko. Valitse päätiet, rataverkko tai sähkölinjat. Lähennä Intiaan nähdäksesi pienemmät linjat. Voit piilottaa hankemerkit tarkastelun ajaksi. Napsauta linjaa avataksesi sen tiedot ja linkin samalle alueelle OpenStreetMapissa, OpenRailwayMapissa tai OpenInfraMapissa. Jos mittaus on päällä, napsautus lisää mittapisteen. Linjoihin ei ole päätelty hankekytkentöjä. Erillinen oletuksena piilotettu hankereittitaso näyttää arvioidut käytävät.
 
-Karttahistorian painikkeilla ja näppäimillä `[` ja `]` voit palata edelliseen näkymään ja siirtyä eteenpäin. Historia säilyy istunnon ajan. Shift-näppäin pohjassa voit rajata hiirellä suurennettavan alueen. Hae yksittäinen kohde BPT-tunnuksella, joka näkyy kuvakkeen alla, hankeikkunassa, taulukossa ja CSV-viennissä.
+Karttahistorian painikkeilla ja näppäimillä `[` ja `]` voit palata edelliseen näkymään ja siirtyä eteenpäin. Historia säilyy istunnon ajan. Shift-näppäin pohjassa voit rajata hiirellä suurennettavan alueen. Hae yksittäinen kohde BPT-tunnuksella, joka näkyy hankelistalla, hankeikkunassa, taulukossa ja CSV-viennissä.
 
 Verkot ovat [Geofabrikin Intia-otteesta](https://download.geofabrik.de/asia/india.html) 19.12.2026. Aineisto © [OpenStreetMapin tekijät](https://www.openstreetmap.org/copyright), verkkotiedostot `public/networks/*.bin` on lisensoitu [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tiedoissa on katveita. Geometriat on yhdistelty ja yleistetty karttakäyttöön. Näkymä ei ole reaaliaikainen eikä sovellu mittatarkkaan suunnitteluun.
 

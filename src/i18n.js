@@ -7,6 +7,9 @@ export const languageNames = {
 };
 
 const en = {
+  Hankerekisteri: "Project register",
+  Pienoiskuvat: "Thumbnails",
+  "Takaisin kartalle": "Return to map",
   Kartta: "Map",
   Hanketaulukko: "Projects",
   Henkilöt: "People",
@@ -141,6 +144,9 @@ const en = {
 };
 
 const hi = {
+  Hankerekisteri: "परियोजना रजिस्टर",
+  Pienoiskuvat: "लघुचित्र",
+  "Takaisin kartalle": "मानचित्र पर लौटें",
   Kartta: "मानचित्र",
   Hanketaulukko: "परियोजनाएँ",
   Henkilöt: "लोग",
@@ -280,6 +286,9 @@ const hi = {
 };
 
 const fr = {
+  Hankerekisteri: "Registre des projets",
+  Pienoiskuvat: "Miniatures",
+  "Takaisin kartalle": "Retour à la carte",
   Kartta: "Carte",
   Hanketaulukko: "Projets",
   Henkilöt: "Personnes",
