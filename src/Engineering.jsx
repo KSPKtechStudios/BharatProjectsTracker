@@ -48,7 +48,22 @@ function exportGeo(items, language) {
     });
     return [
       feature("Point", point(p.point)),
-      ...(p.route ? [feature("LineString", p.route.map(point))] : []),
+      ...(p.route
+        ? [
+            {
+              type: "Feature",
+              properties: {
+                ...properties,
+                geometrySource: "© OpenStreetMap contributors · ODbL",
+                coverage: "partial",
+              },
+              geometry: {
+                type: "MultiLineString",
+                coordinates: p.route.map((l) => l.map(point)),
+              },
+            },
+          ]
+        : []),
     ];
   });
   const link = document.createElement("a");

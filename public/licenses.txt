@@ -1,9 +1,9 @@
-India infrastructure layers, public/networks/*.bin
+India infrastructure layers, public/networks/*.bin and src/map/project-lines.json
 © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
 Derived database licensed under the Open Database License 1.0.
 https://opendatacommons.org/licenses/odbl/1-0/
 Geofabrik India extract, 2026-12-19, https://download.geofabrik.de/asia/india.html
-Filtered, combined, simplified and encoded using scripts/networks.py.
+Filtered, combined, simplified and encoded using scripts/networks.py and scripts/project-lines.py.
 
 react
 MIT License

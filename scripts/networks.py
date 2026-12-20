@@ -74,11 +74,11 @@ def encode(path, by_label, overview=False):
             data.append(128 | (n & 127))
             n >>= 7
         data.append(n)
-    for (rank, spec, name), parts in sorted(by_label.items()):
+    for (rank, spec, name, extra), parts in sorted(by_label.items()):
         if overview and rank == 2:
             continue
         index = len(labels)
-        labels.append([rank, spec, name])
+        labels.append([rank, spec, name, dict(extra)])
         merged = geo.line_merge(geo.multilinestrings(parts)) if len(parts) > 1 else parts[0]
         for line in geo.get_parts(geo.simplify(merged, 0.00065 if overview else 0.000022, preserve_topology=False)):
             pts = [project(x,y) for x,y in line.coords]
@@ -114,7 +114,11 @@ for way in fp.with_filter(osm.filter.EntityFilter(osm.osm.WAY)):
     except (osm.InvalidLocationError, RuntimeError):
         continue
     key, rank, spec, name = classify(way.tags)
-    groups[key][rank, spec, name].append(shape)
+    extra = tuple((tag,way.tags[tag]) for tag in (
+        'start_date','opening_date','construction:date','operator','from','to','lanes',
+        'maxspeed','surface','electrified','frequency','circuits','cables','voltage'
+    ) if tag in way.tags and way.tags[tag] != name)
+    groups[key][rank, spec, name, extra].append(shape)
     counts[key] += 1
 print(counts, flush=True)
 for key in categories:

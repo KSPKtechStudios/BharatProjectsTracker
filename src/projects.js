@@ -1,3 +1,4 @@
+import mapped from "./map/project-lines.json";
 export const wiki = (title) =>
   "https://en.wikipedia.org/wiki/" +
   encodeURIComponent(title.replaceAll(" ", "_"));
@@ -1089,9 +1090,8 @@ export const projects = [
 ].map((p) => ({
   ...p,
   agency: canonicalAgency(p.agency),
-  route:
-    p.route ??
-    moreProjects.find((other) => mergedIds[other.id] === p.id)?.route,
+  route: mapped[p.id],
+  railRoute: p.category === 0 || p.id === 5,
   links: { ...p.links, ...roles[p.id] },
 }));
 export const gallery = {

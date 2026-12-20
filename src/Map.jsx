@@ -329,7 +329,7 @@ function pin(p) {
   return icon;
 }
 function line(group, p, details, selected = false, language) {
-  const rail = p.category === 0;
+  const rail = p.railRoute;
   const path = (color, weight, style = {}) =>
     L.polyline(p.route, {
       interactive: false,
@@ -340,7 +340,7 @@ function line(group, p, details, selected = false, language) {
       ...style,
     }).addTo(group);
   const casing = path("#fff", 6, { opacity: 0.93 });
-  const stroke = path(colors[p.category], rail ? 4 : 3.5);
+  const stroke = path(rail ? "#164bda" : "#cc2451", rail ? 4 : 3.5);
   if (rail) path("white", 1.45, { dashArray: "5 5", lineCap: "butt" });
   const highlight = (on) => {
     stroke.setStyle({ weight: on ? 6 : rail ? 4 : 3.5 });
@@ -358,7 +358,7 @@ function line(group, p, details, selected = false, language) {
         "</b><br/>" +
         p.metric +
         " · " +
-        t("Ohjeellinen reitti", language),
+        t("Hankeosuudet", language),
       { sticky: true, opacity: 1 },
     );
     target
@@ -619,9 +619,9 @@ export default function IndiaMap({
           fillOpacity: 0.07,
           interactive: false,
         }).addTo(group);
-      if (!visible) return;
+
       if (!showPins) {
-        if (items.length && !measure) {
+        if (visible && items.length && !measure) {
           const badge = L.marker([22, 79], {
             icon: L.divIcon({
               className: "india-badge",
@@ -653,7 +653,7 @@ export default function IndiaMap({
       const lines = L.layerGroup();
       if (options.routes) {
         for (const p of [...sorted].reverse()) {
-          if (p.route && options[p.category === 0 ? "rail" : "road"]) {
+          if (p.route && options[p.railRoute ? "rail" : "road"]) {
             routes.current[p.id] = line(
               lines,
               p,
@@ -664,10 +664,10 @@ export default function IndiaMap({
           }
         }
       }
+      group.addLayer(lines);
+      if (!visible) return;
       const leaders = new Map();
       function positionPins() {
-        if (m.getZoom() <= 10 && !group.hasLayer(lines)) group.addLayer(lines);
-        if (m.getZoom() > 10 && group.hasLayer(lines)) group.removeLayer(lines);
         for (const [p, position, offset] of separate(m, sorted)) {
           let pair = leaders.get(p.id);
           if (offset) {
@@ -874,10 +874,10 @@ export default function IndiaMap({
               <input
                 type="checkbox"
                 checked={options.routes}
-                disabled={!visible}
                 onChange={(e) => change("routes", e.target.checked)}
               />
-              {t("Ohjeelliset reitit", language)}
+              {t("Hankeosuudet", language)} (
+              {items.filter((p) => p.route).length})
             </label>
             <small>
               {t(
@@ -1020,11 +1020,9 @@ export default function IndiaMap({
           {expand && options.routes && (
             <div className="route-key">
               <small>
-                {zoom > 10
-                  ? t("Loitonna nähdäksesi reitit", language)
-                  : zoom < 3.6
-                    ? t("Lähennä Intiaan", language)
-                    : t("Ohjeelliset reitit", language)}
+                {zoom < 3.6
+                  ? t("Lähennä Intiaan", language)
+                  : t("Hankeosuudet", language)}
               </small>
               {[
                 ["rail", t("Rautatie", language)],

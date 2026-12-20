@@ -170,7 +170,7 @@ function paint(ctx, layer, key, z, scale, origin, size, rank) {
 function hit(layer, rank, point, distance) {
   const { xy, query } = layer;
   const { x, y } = point;
-  let info, nearest;
+  let info, nearest, segment;
   for (const line of query(
     x - distance,
     y - distance,
@@ -191,11 +191,12 @@ function hit(layer, rank, point, distance) {
       if (d < distance) {
         distance = d;
         info = line.info;
+        segment = xy.subarray(line.from, line.end);
         nearest = L.point(a + dx * k, b + dy * k);
       }
     }
   }
-  return { distance, info, nearest };
+  return { distance, info, nearest, segment };
 }
 
 function inspect(map, latlng, selected, language) {
@@ -209,7 +210,7 @@ function inspect(map, latlng, selected, language) {
   }
   const {
     key,
-    info: [, spec, name],
+    info: [, spec, name, extra = {}],
   } = selected;
   add(
     "small",
@@ -218,7 +219,64 @@ function inspect(map, latlng, selected, language) {
       t(networks[key].label, language),
   );
   if (name) add("b", name);
-  if (spec) add("strong", spec);
+  const tr = (x) => t(x, language);
+  const field = (label, value) => {
+    const row = add("div", "");
+    const title = document.createElement("span");
+    title.textContent = tr(label);
+    row.append(title, document.createTextNode(value));
+  };
+  const unknown = tr("Ei tietoa");
+  field(
+    key === "power"
+      ? "Jännite"
+      : key === "railway"
+        ? "Raideleveys"
+        : "Tienumero",
+    spec || unknown,
+  );
+  if (extra["construction:date"])
+    field("Rakennettu", extra["construction:date"]);
+  field("Käyttöönotto", extra.start_date || extra.opening_date || unknown);
+  for (const [tag, label] of Object.entries({
+    operator: "Operaattori",
+    lanes: "Kaistat",
+    maxspeed: "Nopeusrajoitus",
+    surface: "Pinta",
+    electrified: "Sähköistys",
+    circuits: "Virtapiirit",
+    cables: "Johtimet",
+    frequency: "Hz",
+    voltage: "V",
+  })) {
+    if (!extra[tag] || (tag === "voltage" && key === "power" && spec)) continue;
+    field(
+      label,
+      extra[tag] +
+        (tag === "maxspeed" && /^\d+$/.test(extra[tag]) ? " km/h" : ""),
+    );
+  }
+  if (extra.from || extra.to)
+    field("Reitti", [extra.from || "?", extra.to || "?"].join(" – "));
+  const pts = [];
+  for (let i = 0; i < selected.segment.length; i += 2)
+    pts.push(map.unproject([selected.segment[i], selected.segment[i + 1]], 18));
+  const path = L.polyline(pts, {
+    interactive: false,
+    weight: 5,
+    color: "#008477",
+  }).addTo(map);
+  const km =
+    pts.slice(1).reduce((n, p, i) => n + p.distanceTo(pts[i]), 0) / 1000;
+  field(
+    "Valittu karttaosuus",
+    km.toLocaleString(language, { maximumFractionDigits: 3 }) + " km",
+  );
+  const fit = add("button", tr("Näytä osuus"));
+  fit.className = "control";
+  fit.onclick = () =>
+    map.fitBounds(path.getBounds(), { maxZoom: 16, padding: [45, 45] });
+
   const { lat, lng } = latlng;
   const locate = add("button", t("Lähennä sijaintia", language));
   locate.className = "control";
@@ -254,7 +312,12 @@ function inspect(map, latlng, selected, language) {
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  return L.popup({ maxWidth: 280 })
+  return L.popup({
+    maxWidth: 310,
+    minWidth: 224,
+    maxHeight: Math.max(130, map.getSize().y - 125),
+  })
+    .once("remove", () => path.remove())
     .setLatLng(latlng)
     .setContent(node)
     .openOn(map);

@@ -848,10 +848,10 @@ button.save[aria-pressed="true"] {
   width: 17px;
   height: 3px;
   border-radius: 4px;
-  background: #c86922;
+  background: #cc2451;
 }
 .route-key button span.rail {
-  background: #2469ba;
+  background: #164bda;
   position: relative;
 }
 .route-key button span.rail:after {

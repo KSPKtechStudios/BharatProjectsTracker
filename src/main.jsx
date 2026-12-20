@@ -8,6 +8,8 @@ import React, {
 } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Calculator,
+  ChartNoAxesColumn,
   Map as MapIcon,
   Table2,
   Users,
@@ -69,7 +71,7 @@ const defaultLayers = {
   highway: true,
   railway: false,
   power: false,
-  routes: false,
+  routes: true,
   road: true,
   rail: true,
   legend: true,
@@ -82,7 +84,7 @@ const layerNames = {
   highway: "Päätiet",
   railway: "Rataverkko",
   power: "Sähkölinjat",
-  routes: "Ohjeelliset reitit",
+  routes: "Hankeosuudet",
   legend: "Karttaselite",
 };
 const linksFor = (id) => projects.filter((p) => p.links[id]);
@@ -700,6 +702,13 @@ function App() {
       ...layerRows,
     ],
     Työkalut: [
+      ["Funktiolaskin", () => open({ type: "calculator" }), Calculator],
+      [
+        "Kustannukset ja rakentamistahti",
+        () => open({ type: "stats" }),
+        ChartNoAxesColumn,
+      ],
+      null,
       ["Hankeseuranta", () => open({ type: "feed" }), RefreshCw, "5"],
       ["Hanke-ehdokkaat", () => open({ type: "feed", tab: 2 }), Search],
       [

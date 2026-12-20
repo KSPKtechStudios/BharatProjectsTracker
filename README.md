@@ -1,6 +1,6 @@
 # Bharat Tracker
 
-Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.7 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
+Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.8 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
 
@@ -15,9 +15,15 @@ Oletuskieli on englanti. Valittavissa ovat myös suomi, hindi ja ranska. Aiemman
 - Kirjanmerkit ja viimeisin onnistunut lähdehaku tallentuvat paikallisesti. Työpöytäsovelluksen ja verkkoversion tallennukset ovat erilliset.
 - Kartan väyläviivat ovat suuntaa antavia, ja kuvat voivat olla kuvituskuvia. Läheiset hankemerkit siirtyvät sivuun toisistaan.
 
+## Työkalut
+
+Funktiolaskin tukee astetta ja radiaania, sulkuja, potensseja, logaritmeja, trigonometriaa ja laskuhistoriaa. Kirjoita esimerkiksi `sqrt(9)+sin(30)` DEG-tilassa.
+
+Kustannukset ja rakentamistahti näyttää [MoRTH:n vuosikatsauksen](https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1993425) toteutuneet valtatiekilometrit ja päiväkohtaisen tahdin täysiltä tilikausilta 2014–15 … 2022–23. RBI:n verkon nettomuutos sisältää muutkin pituusmuutokset. Hankekohtainen tavoitetahti perustuu syötettyyn kestoon. Yksikkökustannus on arvio jaettuna ilmoitetulla pituudella. Hintatasoa tai hankkeiden sisältöä ei ole vakioitu.
+
 ## Verkkotasot ja navigointi
 
-Avaa kartan vasemman yläkulman Infrastructure-valikko. Valitse päätiet, rataverkko tai sähkölinjat. Lähennä Intiaan nähdäksesi pienemmät linjat. Voit piilottaa hankemerkit tarkastelun ajaksi. Napsauta linjaa avataksesi sen tiedot ja linkin samalle alueelle OpenStreetMapissa, OpenRailwayMapissa tai OpenInfraMapissa. Jos mittaus on päällä, napsautus lisää mittapisteen. Linjoihin ei ole päätelty hankekytkentöjä. Erillinen oletuksena piilotettu hankereittitaso näyttää arvioidut käytävät.
+Avaa kartan vasemman yläkulman Infrastructure-valikko. Valitse päätiet, rataverkko tai sähkölinjat. Lähennä Intiaan nähdäksesi pienemmät linjat. Voit piilottaa hankemerkit tarkastelun ajaksi. Napsauta linjaa avataksesi sen tiedot ja linkin samalle alueelle OpenStreetMapissa, OpenRailwayMapissa tai OpenInfraMapissa. Jos mittaus on päällä, napsautus lisää mittapisteen. Hankeosuudet-taso näyttää nimien perusteella tunnistetut OSM-osuudet 31 hankkeesta. Yhteydet ovat osittaisia. Poista tason valinta nähdäksesi alla olevien verkkotasojen tekniset tiedot. Osuuden pituus viittaa korostettuun karttaosaan. Päivämäärät ja tekniset arvot näkyvät saatavuuden mukaan.
 
 Karttahistorian painikkeilla ja näppäimillä `[` ja `]` voit palata edelliseen näkymään ja siirtyä eteenpäin. Historia säilyy istunnon ajan. Shift-näppäin pohjassa voit rajata hiirellä suurennettavan alueen. Hae yksittäinen kohde BPT-tunnuksella, joka näkyy hankelistalla, hankeikkunassa, taulukossa ja CSV-viennissä.
 
@@ -79,3 +85,5 @@ Uuden hankkeen lisääminen edellyttää yksilöllistä tunnistetta, pistettä j
 - Tarkka verkkokartta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Huomioi [karttapalvelun käyttöehdot](https://operations.osmfoundation.org/policies/tiles/) laajassa jakelussa.
 - Pienennettyjen Wikimedia Commons -kuvien tekijät, lähteet ja lisenssit löytyvät [kuvaluettelosta](src/credits.json) sekä sovelluksen näkymistä. Hankkeiden Wikipedia-linkit ovat hankekoosteessa.
 - [Kirjastojen ja kirjasintyypin lisenssit](public/licenses.txt).
+
+Luo hankkeiden OSM-osuudet komennolla `python3 scripts/project-lines.py /tmp/networks.osm.pbf`. Tiedosto `src/map/project-lines.json` kuuluu samaan ODbL-aineistoon kuin verkkotasot.

@@ -2,7 +2,7 @@ const { app, BrowserWindow, shell, session } = require('electron')
 const path = require('node:path')
 
 const hosts = new Set([
-  'en.wikipedia.org', 'nhai.gov.in', 'rbidocs.rbi.org.in',
+  'pib.gov.in', 'en.wikipedia.org', 'nhai.gov.in', 'rbidocs.rbi.org.in',
   'commons.wikimedia.org',
   'www.nhsrcl.in',
   'ncrtc.in',

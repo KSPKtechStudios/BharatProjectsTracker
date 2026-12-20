@@ -1,7 +1,10 @@
+import { Calculator as Scientific, Statistics } from "./Tools";
 import { Monitor } from "./Monitor";
 import { Analysis } from "./Engineering";
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
+  Calculator,
+  ChartNoAxesColumn,
   ArrowUpRight,
   ArrowLeft,
   Bookmark,
@@ -122,6 +125,8 @@ function Credit({ id }) {
 }
 
 const frames = {
+  calculator: ["Funktiolaskin", Calculator],
+  stats: ["Kustannukset ja rakentamistahti", ChartNoAxesColumn],
   project: ["Hanketiedot", FileText],
   person: ["Henkilöprofiili", UserRound],
   agency: ["Toteuttajaprofiili", Building2],
@@ -489,7 +494,9 @@ function Project({ p, model }) {
             <Analysis p={p} model={model} />
             <Locator language={model.language} project={p} />
             {p.route && (
-              <small>{tr("Karttaviiva kuvaa reitin suuntaa antavasti.")}</small>
+              <small>
+                {tr("OSM-osuudet voivat kattaa vain osan hankkeesta.")}
+              </small>
             )}
             <details>
               <summary>{tr("Lähimmät hankkeet")}</summary>
@@ -912,6 +919,8 @@ export function Window({ panel, model, back }) {
       close={model.close}
       language={model.language}
     >
+      {type === "calculator" && <Scientific language={model.language} />}
+      {type === "stats" && <Statistics model={model} />}
       {type === "project" && <Project p={p} model={model} />}
       {type === "person" && <Person id={id} model={model} />}
       {type === "agency" && <Agency id={id} model={model} />}

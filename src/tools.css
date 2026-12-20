@@ -1,0 +1,109 @@
+.window.calculator {
+  width: 430px;
+  min-width: min(360px, 96vw);
+  height: min(590px, 90vh);
+}
+.calc,
+.stats {
+  padding: 18px;
+}
+.calc input {
+  width: 100%;
+  padding: 12px;
+  font: 22px var(--mono);
+  text-align: right;
+  background: #eef5f7;
+  border: 1px solid #879aaf;
+}
+.calc > div {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin: 12px 0;
+}
+.calc button {
+  border: 1px solid var(--line);
+  height: 39px;
+  font: 14px var(--mono);
+  background: #f3f6fa;
+}
+.calc button:hover {
+  background: #dceaf8;
+}
+.calc > div button:last-child {
+  grid-column: span 5;
+  background: var(--blue);
+  color: white;
+}
+.calc > button {
+  display: block;
+  width: 100%;
+  overflow: auto;
+  text-align: left;
+  padding: 5px;
+}
+.stats > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+  gap: 18px;
+  margin: 14px 0 24px;
+}
+.stats section > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.stats meter {
+  flex: 1;
+  min-width: 40px;
+}
+.stats b {
+  width: 60px;
+  text-align: right;
+}
+.stats label {
+  display: block;
+  margin: 10px 0;
+}
+.stats input {
+  padding: 4px;
+}
+.stats button {
+  white-space: normal;
+  text-align: left;
+  color: var(--blue);
+}
+.stats td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.network-info > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding: 3px 0;
+  font-size: 13px;
+  text-align: right;
+}
+.network-info > div span {
+  text-align: left;
+  color: var(--sub);
+}
+.network-info > button {
+  width: 100%;
+}
+
+.stats table {
+  margin-block: 12px 24px;
+}
+.stats td meter {
+  width: 55%;
+  margin-right: 12px;
+}
+.stats h2 a {
+  font-size: 14px;
+}
