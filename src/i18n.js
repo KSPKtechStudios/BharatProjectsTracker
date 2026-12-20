@@ -1,3 +1,4 @@
+import { monitorLabels } from "./monitorLanguages";
 export const languageNames = {
   fi: "Suomi",
   en: "English",
@@ -419,9 +420,9 @@ const fr = {
 
 import additional from "./translations.json";
 const dictionaries = {
-  en: { ...additional.en, ...en },
-  hi: { ...additional.hi, ...hi },
-  fr: { ...additional.fr, ...fr },
+  en: { ...additional.en, ...en, ...monitorLabels.en },
+  hi: { ...additional.hi, ...hi, ...monitorLabels.hi },
+  fr: { ...additional.fr, ...fr, ...monitorLabels.fr },
 };
 
 export function translate(value, language = "fi") {

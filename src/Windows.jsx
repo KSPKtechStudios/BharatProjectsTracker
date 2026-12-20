@@ -1,3 +1,4 @@
+import { Monitor } from "./Monitor";
 import { Analysis } from "./Engineering";
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
@@ -125,7 +126,7 @@ const frames = {
   agency: ["Toteuttajaprofiili", Building2],
   gallery: ["Kuvagalleria", Images],
   comparison: ["Hankevertailu", GitCompareArrows],
-  feed: ["Lähdepäivitykset", RefreshCw],
+  feed: ["Hankeseuranta", RefreshCw],
   help: ["Ohje ja tietolähteet", Info],
 };
 export function WindowFrame({
@@ -466,6 +467,13 @@ function Project({ p, model }) {
                   ),
               )}
             </dl>
+            <button
+              className="control"
+              onClick={() => open({ type: "feed", project: p.id })}
+            >
+              <RefreshCw />
+              {tr("Hankeseuranta")}
+            </button>
             <div className="map-title">
               <h3>{tr("Sijainti")}</h3>
               <CopyCoords tr={tr} point={p.point} />
@@ -824,67 +832,6 @@ function Comparison({ model }) {
     </>
   );
 }
-function Feed({ model: { feed, all, details, language } }) {
-  const tr = (value) => t(value, language);
-  return (
-    <div className="win-scroll info-body">
-      <div className="sync">
-        <div>
-          <b>
-            {feed.state === "offline"
-              ? tr("Verkkohaku epäonnistui")
-              : feed.state === "loading"
-                ? tr("Haetaan lähteitä…")
-                : feed.count +
-                  " / " +
-                  all.length +
-                  " " +
-                  tr("artikkelia haettu")}
-          </b>
-          <small>
-            {feed.checked
-              ? tr("Edellinen haku") + " " + format(feed.checked, language)
-              : tr("Hankekooste") + " " + reviewed}
-          </small>
-        </div>
-        <button
-          className="control"
-          onClick={feed.sync}
-          disabled={feed.state === "loading"}
-        >
-          <RefreshCw />
-          {tr("Päivitä")}
-        </button>
-      </div>
-      <p>
-        {tr(
-          "Wikipedia tarkistetaan viiden minuutin välein. Artikkelin muokkaus voi koskea myös muuta kuin hankkeen etenemistä. Tunnistettuja tilakenttiä",
-        )}{" "}
-        {Object.values(feed.items).filter((e) => e.phase !== undefined).length}.
-      </p>
-      {all
-        .filter((p) => feed.items[p.id])
-        .sort((a, b) =>
-          feed.items[b.id].timestamp.localeCompare(feed.items[a.id].timestamp),
-        )
-        .map((p) => {
-          const e = feed.items[p.id];
-          return (
-            <div className="change" key={p.id}>
-              <button onClick={() => details(p)}>
-                <b>{p.name}</b>
-                <small>
-                  {format(e.timestamp, language)}{" "}
-                  {e.phase !== undefined && " · " + tr(phases[e.phase])}
-                </small>
-              </button>
-              <External href={diff(e)}>{tr("Muutos")}</External>
-            </div>
-          );
-        })}
-    </div>
-  );
-}
 function Help({ language }) {
   const tr = (value) => t(value, language);
   return (
@@ -909,6 +856,7 @@ function Help({ language }) {
           ["+ / −", "Muuta mittakaavaa"],
           ["M", "Mittaa linnuntietä pisteiden välillä"],
           ["V", "Avaa vertailu"],
+          ["5", "Hankeseuranta"],
           ["Esc", "Sulje ylin ikkuna tai lopeta mittaus"],
         ].map(([key, val]) => (
           <div key={key}>
@@ -964,7 +912,7 @@ export function Window({ panel, model, back }) {
         />
       )}
       {type === "comparison" && <Comparison model={model} />}
-      {type === "feed" && <Feed model={model} />}
+      {type === "feed" && <Monitor model={model} panel={panel} />}
       {type === "help" && <Help language={model.language} />}
     </WindowFrame>
   );

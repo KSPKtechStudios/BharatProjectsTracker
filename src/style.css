@@ -2561,3 +2561,125 @@ dd {
     height: 16px;
   }
 }
+.console.mapbox {
+  z-index: 2;
+}
+.console-tools {
+  grid-template-columns: minmax(0, 1fr);
+}
+.console-tools select {
+  min-width: 0;
+}
+.console-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.years,
+.sat-control {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+.years small,
+.sat-control small {
+  margin: 0;
+  line-height: 1.4;
+}
+.sat-control label,
+.sat-date,
+.year-range,
+.timeline-metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+}
+.sat-control label {
+  font-weight: 600;
+  justify-content: start;
+}
+.sat-control input[type="checkbox"] {
+  margin-left: auto;
+}
+.sat-date input {
+  width: 100%;
+  border: 1px solid #becbd6;
+  background: white;
+  padding: 5px;
+  border-radius: 3px;
+}
+.year-range input {
+  flex: 1;
+  min-width: 0;
+  accent-color: #175b94;
+}
+.year-range button {
+  border: 1px solid var(--line);
+  padding: 3px;
+}
+.timeline-metric {
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.timeline-metric strong {
+  font: 600 14px var(--mono);
+}
+.year-bars {
+  display: flex;
+  height: 72px;
+  gap: 2px;
+  align-items: stretch;
+}
+.year-bars button {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px;
+  font: 10px var(--mono);
+}
+.year-bars i {
+  width: 100%;
+  background: #a4b9cd;
+}
+.year-bars button[aria-pressed="true"] i {
+  background: #176ab3;
+}
+
+.lead-symbol,
+.lead-pin span {
+  display: inline-block;
+  background: #fff;
+  border: 2px solid #7534a1;
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px #fff;
+}
+.lead-pin span {
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border-width: 3px;
+}
+.lead-pin:hover span,
+.lead-pin.selected span {
+  background: #a759c8;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px #54207e;
+}
+@media (min-width: 661px) and (max-width: 1000px) {
+  .header-end .sources {
+    display: flex;
+  }
+  .header-end .clock,
+  .header-end .language-select span {
+    display: none;
+  }
+}

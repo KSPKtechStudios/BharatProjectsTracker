@@ -1,3 +1,4 @@
+import { unread } from "./Monitor";
 import React, {
   useEffect,
   useRef,
@@ -58,6 +59,7 @@ import { initialsForAgency, logoForAgency } from "./agencies";
 const views = ["Kartta", "Hanketaulukko", "Henkilöt", "Yhtiöt ja urakoitsijat"];
 const viewIcons = [MapIcon, Table2, Users, Building2];
 const defaultLayers = {
+  leads: false,
   borders: true,
   names: true,
   network: true,
@@ -68,6 +70,7 @@ const defaultLayers = {
   street: false,
 };
 const layerNames = {
+  leads: "Hanke-ehdokkaat",
   borders: "Osavaltioiden rajat",
   names: "Paikannimet",
   network: "Päätiet",
@@ -562,10 +565,11 @@ function App() {
         menu
       )
         return;
-      if (["1", "2", "3"].includes(e.key)) {
+      if (["1", "2", "3", "4"].includes(e.key)) {
         go(+e.key - 1);
         return;
       }
+      if (e.key === "5") open({ type: "feed" });
       if (e.key.toLowerCase() === "v") open({ type: "comparison" });
       if (e.key.toLowerCase() === "m") toggleMeasure();
       if (tab === 0 && e.key === "Home") {
@@ -636,7 +640,7 @@ function App() {
       ],
       ["Tulosta näkymä", () => window.print(), Printer, "Ctrl P"],
       null,
-      ["Lähdepäivitykset", () => open({ type: "feed" }), RefreshCw],
+      ["Hankeseuranta", () => open({ type: "feed" }), RefreshCw, "5"],
     ],
     Näytä: [
       ...views.map((v, i) => [
@@ -675,6 +679,14 @@ function App() {
       ...layerRows,
     ],
     Työkalut: [
+      ["Hankeseuranta", () => open({ type: "feed" }), RefreshCw, "5"],
+      ["Hanke-ehdokkaat", () => open({ type: "feed", tab: 2 }), Search],
+      [
+        "Kustannusarviot",
+        () => open({ type: "feed", tab: 3 }),
+        FileSpreadsheet,
+      ],
+      null,
       ["Hae", find, Search, "Ctrl K"],
       ["Mittaa etäisyys", toggleMeasure, Ruler, "M", measure],
       [
@@ -697,6 +709,13 @@ function App() {
     details,
     locate,
     showGroup,
+    locateLead(p) {
+      go(0);
+      reset();
+      setPanels([]);
+      change("leads", true);
+      setFocus({ point: p.point, lead: p.pageid });
+    },
     byPerson,
     showAgency,
     feed,
@@ -707,6 +726,7 @@ function App() {
     exportCsv,
     language,
   };
+  const notifications = unread(feed, saved);
   const filtered = !!(q || type !== -1 || status !== -1 || group || onlySaved);
   const search = (
     <label className="search">
@@ -823,10 +843,13 @@ function App() {
           <button
             className="sources"
             onClick={() => open({ type: "feed" })}
-            title={tr("Lähdepäivitykset")}
+            title={tr("Hankeseuranta") + " (5)"}
           >
             <i className={feed.state} />
-            {feed.state === "offline" ? tr("Paikallinen") : tr("Päivitykset")}
+            {tr("Seuranta")}
+            {notifications > 0 && (
+              <b className="monitor-count">{notifications}</b>
+            )}
           </button>
           <Clock tr={tr} />
           <label className="language-select" title={tr("Vaihda kieltä")}>
@@ -1037,6 +1060,8 @@ function App() {
           </button>
         )}
         <IndiaMap
+          candidates={feed.candidates}
+          open={open}
           items={items}
           hover={hover}
           type={type}

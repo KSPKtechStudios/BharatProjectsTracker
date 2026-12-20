@@ -1,3 +1,5 @@
+import { Years, readValue, areaName, SatelliteTools } from "./TimeLayers";
+import history from "./map/history.json";
 import React, { useEffect, useState } from "react";
 import L from "leaflet";
 import { SlidersHorizontal, ChevronDown, Download } from "lucide-react";
@@ -66,50 +68,68 @@ export function Console({
   visible,
   setVisible,
   measure,
+  leads,
+  change,
+  leadCount,
+  satellite,
+  setSatellite,
 }) {
   const tr = (x) => t(x, language);
   const [mode, setMode] = useState(""),
     [alpha, setAlpha] = useState(68),
     [open, setOpen] = useState(false);
-  const [title, unit, date, limits, palette] = modes[mode] || [];
+  const [title, unit, , limits, palette] = modes[mode] || [];
+  const [area, setArea] = useState("ALL INDIA"),
+    [index, setIndex] = useState(0);
+  const year = history[mode]?.years[index];
+  const date = (mode === "140" && year >= 2022 ? "12/" : "03/") + year;
+
   useEffect(() => {
     if (!mode) return;
     const map = mapRef.current;
     const layer = L.geoJSON(features, {
       interactive: !measure,
-      style: ({ properties: p }) => ({
-        color: "#36495d",
-        weight: 0.85,
-        fillOpacity: alpha / 100,
-        fillColor:
-          p[mode] == null
-            ? "#adb5bc"
-            : palette[limits.filter((n) => p[mode] >= n).length],
-      }),
+      style: ({ properties: p }) => {
+        const value = readValue(mode, p.name, index);
+        return {
+          color: "#36495d",
+          weight: areaName(mode, p.name) === area ? 2.4 : 0.85,
+          fillOpacity: alpha / 100,
+          fillColor:
+            value == null
+              ? "#adb5bc"
+              : palette[limits.filter((n) => value >= n).length],
+        };
+      },
       onEachFeature: ({ properties: p }, area) => {
-        const name =
-          mode !== "139" && ["Ladakh", "Jammu and Kashmir"].includes(p.name)
-            ? "Jammu and Kashmir + Ladakh"
-            : p.name;
+        const name = areaName(mode, p.name),
+          value = readValue(mode, p.name, index);
+        if (history[mode].rows[name])
+          area.on("click", () => {
+            setArea(name);
+            setOpen(true);
+          });
         area.bindTooltip(
           "<b>" +
             name +
             "</b><br>" +
             tr(title) +
             " · " +
-            (p[mode] == null
+            year +
+            " · " +
+            (value == null
               ? tr("Ei tietoa")
-              : p[mode].toLocaleString(language) + " " + unit),
+              : value.toLocaleString(language) + " " + unit),
           { sticky: true },
         );
         area
           .on("mouseover", () => area.setStyle({ weight: 2 }))
-          .on("mouseout", () => area.setStyle({ weight: 0.85 }));
+          .on("mouseout", () => layer.resetStyle(area));
       },
     }).addTo(map);
     layer.bringToBack();
     return () => layer.remove();
-  }, [mode, alpha, language, measure]);
+  }, [mode, alpha, language, measure, index, area]);
   return (
     <div className="console mapbox">
       <button
@@ -118,14 +138,27 @@ export function Console({
         onClick={() => setOpen(!open)}
       >
         <SlidersHorizontal size={15} />
-        {tr("Analyysi")} · {mode ? "RBI " + mode : "GIS"}
+        {tr("Analyysi")} ·{" "}
+        {mode
+          ? "RBI " + mode + " · " + year
+          : satellite.on
+            ? "NASA " + (satellite.side ? "B" : "A")
+            : "GIS"}
         <ChevronDown size={14} />
       </button>
       {open && (
         <div className="console-tools">
           <label>
-            {tr("Osavaltiot")} / 2025
-            <select value={mode} onChange={(e) => setMode(e.target.value)}>
+            {tr("Osavaltiot")}
+            <select
+              value={mode}
+              onChange={(e) => {
+                const key = e.target.value;
+                setMode(key);
+                setIndex(key ? history[key].years.length - 1 : 0);
+                setArea("ALL INDIA");
+              }}
+            >
               <option value="">{tr("Ei tilastotasoa")}</option>
               {Object.entries(modes).map(([id, [label]]) => (
                 <option key={id} value={id}>
@@ -144,6 +177,18 @@ export function Console({
                   RBI {mode} ↗ PDF
                 </a>
               </div>
+              <Years
+                {...{
+                  mode,
+                  index,
+                  setIndex,
+                  area,
+                  setArea,
+                  tr,
+                  language,
+                  unit,
+                }}
+              />
               <div className="ramp">
                 {palette.map((color, i) => (
                   <span key={color} style={{ borderColor: color }}>
@@ -165,6 +210,11 @@ export function Console({
               </label>
             </>
           )}
+          <SatelliteTools
+            settings={satellite}
+            setSettings={setSatellite}
+            tr={tr}
+          />
           <label className="console-line">
             <input
               type="checkbox"
@@ -172,6 +222,15 @@ export function Console({
               onChange={(e) => setVisible(e.target.checked)}
             />
             {tr("Hankkeet ja reitit")}
+          </label>
+          <label className="console-line">
+            <input
+              type="checkbox"
+              checked={leads}
+              onChange={(e) => change("leads", e.target.checked)}
+            />
+            <span className="lead-symbol" /> {tr("Hanke-ehdokkaat")} (
+            {leadCount})
           </label>
           <button
             className="control"

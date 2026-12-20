@@ -1,3 +1,4 @@
+import { useSatellite } from "./TimeLayers";
 import { Console } from "./Engineering";
 import React, { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -391,6 +392,8 @@ export function Locator({ project: p, language }) {
 }
 
 export default function IndiaMap({
+  candidates,
+  open,
   items,
   type,
   choose,
@@ -420,7 +423,8 @@ export default function IndiaMap({
     if (focus) setVisible(true);
   }, [focus]);
   const [expand, setExpand] = useState(true);
-  const street = options.street || (!failure && zoom > 8);
+  const [satellite, setSatellite] = useSatellite(mapRef);
+  const street = !satellite.on && (options.street || (!failure && zoom > 8));
   useEffect(() => {
     const map = init(ref.current);
     home(map);
@@ -456,6 +460,7 @@ export default function IndiaMap({
           );
       },
       base: (v) => {
+        setSatellite((s) => ({ ...s, on: false }));
         if (!v && map.getZoom() > 8) map.setZoom(8);
         setFailure(false);
         change("street", v);
@@ -512,6 +517,40 @@ export default function IndiaMap({
       });
     }
   }, [active, focus]);
+  useEffect(() => {
+    if (!options.leads || zoom < 3.6) return;
+    const group = L.layerGroup().addTo(mapRef.current);
+    for (const p of candidates) {
+      if (!p.point) continue;
+      const selected = focus?.lead === p.pageid;
+      const text = p.title + " · " + t("Tarkistamaton ehdokas", language);
+      const marker = L.marker(p.point, {
+        icon: L.divIcon({
+          className: "lead-pin" + (selected ? " selected" : ""),
+          html: "<span></span>",
+          iconSize: [18, 18],
+          iconAnchor: [9, 9],
+        }),
+        title: text,
+        interactive: !measure,
+        keyboard: !measure,
+        riseOnHover: true,
+        zIndexOffset: selected ? 5000 : 100,
+      }).addTo(group);
+      const el = marker.getElement();
+      el.setAttribute("aria-label", text);
+      if (!measure) {
+        const label = document.createElement("span");
+        label.textContent = text;
+        marker.bindTooltip(label, { opacity: 1 });
+        marker.on("click", () =>
+          open({ type: "feed", tab: 2, lead: p.pageid }),
+        );
+        if (selected) marker.openTooltip();
+      }
+    }
+    return () => group.remove();
+  }, [candidates, options.leads, measure, zoom, language, focus, open]);
   useEffect(() => {
     const m = mapRef.current,
       group = L.layerGroup().addTo(m);
@@ -718,7 +757,21 @@ export default function IndiaMap({
         className="canvas"
         aria-label={t("Intian hankekartta", language)}
       />
-      <Console {...{ mapRef, language, items, visible, setVisible, measure }} />
+      <Console
+        {...{
+          mapRef,
+          language,
+          items,
+          visible,
+          setVisible,
+          measure,
+          satellite,
+          leads: options.leads,
+          change,
+          leadCount: candidates.filter((p) => p.point).length,
+          setSatellite,
+        }}
+      />
       <div className="zoom mapbox">
         <button
           title={t("Lähennä (+)", language)}
