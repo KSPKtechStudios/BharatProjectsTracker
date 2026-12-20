@@ -1,3 +1,4 @@
+import { Analysis } from "./Engineering";
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
@@ -42,8 +43,8 @@ import { Locator, coords, distance, km, icons } from "./Map";
 import { image } from "./photos";
 import { translate as t } from "./i18n";
 import { initialsForAgency, logoForAgency, logoCredits } from "./agencies";
-const format = (time) =>
-  new Date(time).toLocaleString("fi-FI", {
+const format = (time, language) =>
+  new Date(time).toLocaleString(language, {
     day: "numeric",
     month: "numeric",
     year: "numeric",
@@ -138,6 +139,7 @@ export function WindowFrame({
   const ref = useRef(null),
     drag = useRef(null);
   const [max, setMax] = useState(false);
+  const tr = (value) => t(value, language);
   const [title, Icon] = frames[type];
   useLayoutEffect(() => {
     const dialog = ref.current;
@@ -196,7 +198,7 @@ export function WindowFrame({
           }}
         >
           {back && (
-            <button title="Takaisin" onClick={close}>
+            <button title={tr("Takaisin")} onClick={close}>
               <ArrowLeft />
             </button>
           )}
@@ -206,12 +208,12 @@ export function WindowFrame({
             {name && "   /   " + name}
           </b>
           <button
-            title={max ? "Palauta" : "Suurenna ikkuna"}
+            title={tr(max ? "Palauta" : "Suurenna ikkuna")}
             onClick={() => setMax(!max)}
           >
             {max ? <Minimize2 /> : <Square />}
           </button>
-          <button className="close" title="Sulje (Esc)" onClick={close}>
+          <button className="close" title={tr("Sulje (Esc)")} onClick={close}>
             <X />
           </button>
         </div>
@@ -221,10 +223,11 @@ export function WindowFrame({
   );
 }
 
-function Photos({ p, index, setIndex, full, open }) {
+function Photos({ p, index, setIndex, full, open, language }) {
+  const tr = (value) => t(value, language);
   const photos = [p.photo, ...(gallery[p.id] || [])];
   const id = photos[index],
-    label = (index === 0 ? p.caption : captions[id]) || p.name;
+    label = (index === 0 ? p.caption : tr(captions[id])) || p.name;
   const [zoom, setZoom] = useState(false);
   const mult = photos.length > 1;
   const next = (step) => {
@@ -248,7 +251,7 @@ function Photos({ p, index, setIndex, full, open }) {
           onClick={() =>
             full ? setZoom(!zoom) : open({ type: "gallery", id: p.id, index })
           }
-          title={full ? "Muuta suurennusta" : "Avaa kuvagalleria"}
+          title={tr(full ? "Muuta suurennusta" : "Avaa kuvagalleria")}
         >
           <img alt={label} src={image(id)} />
           <span>{full ? zoom ? <ZoomOut /> : <ZoomIn /> : <Maximize2 />}</span>
@@ -257,14 +260,14 @@ function Photos({ p, index, setIndex, full, open }) {
           <>
             <button
               className="previous"
-              title="Edellinen kuva"
+              title={tr("Edellinen kuva")}
               onClick={() => next(-1)}
             >
               <ChevronLeft />
             </button>
             <button
               className="next"
-              title="Seuraava kuva"
+              title={tr("Seuraava kuva")}
               onClick={() => next(1)}
             >
               <ChevronRight />
@@ -280,7 +283,7 @@ function Photos({ p, index, setIndex, full, open }) {
           {photos.map((key, i) => (
             <button
               key={key}
-              title={"Kuva " + (i + 1)}
+              title={tr("Kuva") + " " + (i + 1)}
               aria-pressed={i === index}
               onClick={() => {
                 setIndex(i);
@@ -299,11 +302,20 @@ function Photos({ p, index, setIndex, full, open }) {
     </div>
   );
 }
-function Gallery({ p, index, open }) {
+function Gallery({ p, index, open, language }) {
   const [pos, set] = useState(index);
-  return <Photos p={p} index={pos} setIndex={set} full open={open} />;
+  return (
+    <Photos
+      language={language}
+      p={p}
+      index={pos}
+      setIndex={set}
+      full
+      open={open}
+    />
+  );
 }
-function CopyCoords({ point }) {
+function CopyCoords({ point, tr }) {
   const [copied, set] = useState(false);
   async function copy() {
     try {
@@ -311,11 +323,11 @@ function CopyCoords({ point }) {
       set(true);
       setTimeout(() => set(false), 1800);
     } catch {
-      window.prompt("Kopioi koordinaatit", point.join(", "));
+      window.prompt(tr("Kopioi koordinaatit"), point.join(", "));
     }
   }
   return (
-    <button className="coords" title="Kopioi koordinaatit" onClick={copy}>
+    <button className="coords" title={tr("Kopioi koordinaatit")} onClick={copy}>
       {coords(point)} {copied ? <Check /> : <Copy />}
     </button>
   );
@@ -388,12 +400,18 @@ function Project({ p, model }) {
         </div>
         <div className="project-grid">
           <section>
-            <Photos p={p} index={index} setIndex={set} open={open} />
+            <Photos
+              language={model.language}
+              p={p}
+              index={index}
+              setIndex={set}
+              open={open}
+            />
             <h3>{tr("Avainhenkilöt")}</h3>
             {!Object.keys(p.links).length && (
               <p>
-                Henkilöiden rooleja ei ole vahvistettu lähteistä. Toteuttajana
-                toimii {p.agency}.
+                {tr("Henkilöiden rooleja ei ole vahvistettu lähteistä.")}{" "}
+                {tr("Toteuttaja")} · {p.agency}.
               </p>
             )}
             {Object.entries(p.links).map(([id, role]) => (
@@ -424,7 +442,7 @@ function Project({ p, model }) {
                   "Tilan lähde",
                   entry?.phase !== undefined
                     ? "Wikipedia · tietolaatikko"
-                    : "Hankekooste " + reviewed,
+                    : tr("Hankekooste") + " " + reviewed,
                 ],
               ].map(
                 ([k, v]) =>
@@ -441,7 +459,7 @@ function Project({ p, model }) {
                             <ChevronRight />
                           </button>
                         ) : (
-                          v
+                          tr(v)
                         )}
                       </dd>
                     </div>
@@ -450,9 +468,10 @@ function Project({ p, model }) {
             </dl>
             <div className="map-title">
               <h3>{tr("Sijainti")}</h3>
-              <CopyCoords point={p.point} />
+              <CopyCoords tr={tr} point={p.point} />
             </div>
-            <Locator project={p} />
+            <Analysis p={p} model={model} />
+            <Locator language={model.language} project={p} />
             {p.route && (
               <small>{tr("Karttaviiva kuvaa reitin suuntaa antavasti.")}</small>
             )}
@@ -476,13 +495,13 @@ function Project({ p, model }) {
         <External href={wiki(p.title)}>{tr("Wikipedia")}</External>
         {entry && (
           <External href={diff(entry)}>
-            Muokkaus {format(entry.timestamp)}
+            {tr("Muokkaus")} {format(entry.timestamp, model.language)}
           </External>
         )}
         <button
           className="right"
           onClick={() => window.print()}
-          title="Tulosta hanketiedot"
+          title={tr("Tulosta hanketiedot")}
         >
           <Printer />
         </button>
@@ -516,8 +535,8 @@ function Person({ id, model }) {
           </div>
           <div>
             <h1>{name}</h1>
-            <div className="job">{role}</div>
-            <p>{bio}</p>
+            <div className="job">{tr(role)}</div>
+            <p>{tr(bio)}</p>
             <button className="control primary" onClick={() => byPerson(id)}>
               <MapPin /> {tr("Näytä hankkeet kartalla")} ({related.length})
             </button>
@@ -560,7 +579,7 @@ function Person({ id, model }) {
             {milestones.map(([year, event]) => (
               <li key={year}>
                 <b>{year}</b>
-                <span>{event}</span>
+                <span>{tr(event)}</span>
               </li>
             ))}
           </ol>
@@ -599,7 +618,7 @@ function Person({ id, model }) {
       </div>
       <div className="win-foot">
         {title.startsWith("https:") ? (
-          <External href={title}>Lähde · The Economic Times</External>
+          <External href={title}>{tr("Lähde")} · The Economic Times</External>
         ) : (
           <External href={wiki(title)}>
             {tr("Henkilöhistoria Wikipediassa")}
@@ -618,7 +637,10 @@ function Agency({ id, model }) {
   return (
     <div className="win-scroll agency-body">
       <div className="profile agency-profile">
-        <div className={"agency-symbol" + (logo ? " has-logo" : "")}>
+        <div
+          data-logo={logo}
+          className={"agency-symbol" + (logo ? " has-logo" : "")}
+        >
           {logo ? (
             <img
               src={globalThis.bharatLogos?.[logo] || "./logos/" + logo + ".png"}
@@ -645,7 +667,8 @@ function Agency({ id, model }) {
               target="_blank"
               rel="noreferrer"
             >
-              {tr("Logon lähde")} · {logoCredits[logo].license}
+              {tr("Logon lähde")} · {logoCredits[logo].author} ·{" "}
+              {logoCredits[logo].license}
             </a>
           )}
           <button
@@ -675,6 +698,7 @@ function Agency({ id, model }) {
   );
 }
 function Comparison({ model }) {
+  const tr = (value) => t(value, model.language);
   const {
     compare,
     all,
@@ -691,7 +715,7 @@ function Comparison({ model }) {
       <div className="win-scroll comparison-body">
         <div className="chooser">
           <label>
-            Lisää hanke
+            {tr("Lisää hanke")}
             <select
               value={selection}
               onChange={(e) => {
@@ -701,7 +725,7 @@ function Comparison({ model }) {
               }}
               disabled={items.length >= 3}
             >
-              <option value="">Valitse luettelosta</option>
+              <option value="">{tr("Valitse luettelosta")}</option>
               {all
                 .filter((p) => !compare.includes(p.id))
                 .sort((a, b) => a.name.localeCompare(b.name))
@@ -718,12 +742,12 @@ function Comparison({ model }) {
           <table>
             <thead>
               <tr>
-                <th>Hanke</th>
+                <th>{tr("Hanke")}</th>
                 {items.map((p) => (
                   <th key={p.id}>
                     <button
                       className="remove"
-                      title="Poista vertailusta"
+                      title={tr("Poista vertailusta")}
                       onClick={() => addToComparison(p.id)}
                     >
                       <X />
@@ -738,33 +762,33 @@ function Comparison({ model }) {
             </thead>
             <tbody>
               {[
-                ["Tila", (p) => <Phase p={p} />],
+                ["Tila", (p) => <Phase p={p} language={model.language} />],
                 ["Alue", (p) => p.location],
-                ["Tyyppi", (p) => categories[p.category]],
+                ["Tyyppi", (p) => tr(categories[p.category])],
                 ["Laajuus", (p) => p.metric],
                 [
                   "Tekniset tiedot",
                   (p) =>
                     specifications(p).map(([field, value]) => (
                       <div key={field}>
-                        <small>{field}</small>
-                        <div>{value}</div>
+                        <small>{tr(field)}</small>
+                        <div>{tr(value)}</div>
                       </div>
                     )),
                 ],
-                ["Kustannusarvio", (p) => p.cost || "Ei tiedossa"],
+                ["Kustannusarvio", (p) => p.cost || tr("Ei tiedossa")],
                 ["Toteuttaja", (p) => p.agency],
                 [
                   "Avainhenkilöt",
                   (p) =>
                     Object.keys(p.links)
                       .map((id) => people[id][0])
-                      .join(", ") || "Ei tiedossa",
+                      .join(", ") || tr("Ei tiedossa"),
                 ],
                 ["Kuvaus", (p) => p.summary],
               ].map(([key, get]) => (
                 <tr key={key}>
-                  <th>{key}</th>
+                  <th>{tr(key)}</th>
                   {items.map((p) => (
                     <td key={p.id}>{get(p)}</td>
                   ))}
@@ -774,45 +798,53 @@ function Comparison({ model }) {
           </table>
         ) : (
           <p>
-            Valitse enintään kolme hanketta luettelosta tai hanketietojen
-            Vertaa-painikkeella.
+            {tr(
+              "Valitse enintään kolme hanketta luettelosta tai hanketietojen Vertaa-painikkeella.",
+            )}
           </p>
         )}
         <small>
-          Kustannusarviot voivat kattaa eri vaiheita ja eri vuosien hintoja.
+          {tr(
+            "Kustannusarviot voivat kattaa eri vaiheita ja eri vuosien hintoja.",
+          )}
         </small>
       </div>
       <div className="win-foot">
         <button disabled={!items.length} onClick={() => showGroup(items)}>
           <MapPin />
-          Näytä kartalla
+          {tr("Näytä kartalla")}
         </button>
         <button disabled={!items.length} onClick={() => exportCsv(items)}>
-          Vie CSV
+          {tr("Vie CSV")}
         </button>
         <button className="right control" onClick={close}>
-          Sulje
+          {tr("Sulje")}
         </button>
       </div>
     </>
   );
 }
-function Feed({ model: { feed, all, details } }) {
+function Feed({ model: { feed, all, details, language } }) {
+  const tr = (value) => t(value, language);
   return (
     <div className="win-scroll info-body">
       <div className="sync">
         <div>
           <b>
             {feed.state === "offline"
-              ? "Verkkohaku epäonnistui"
+              ? tr("Verkkohaku epäonnistui")
               : feed.state === "loading"
-                ? "Haetaan lähteitä…"
-                : feed.count + " / " + all.length + " artikkelia haettu"}
+                ? tr("Haetaan lähteitä…")
+                : feed.count +
+                  " / " +
+                  all.length +
+                  " " +
+                  tr("artikkelia haettu")}
           </b>
           <small>
             {feed.checked
-              ? "Edellinen haku " + format(feed.checked)
-              : "Hankekooste " + reviewed}
+              ? tr("Edellinen haku") + " " + format(feed.checked, language)
+              : tr("Hankekooste") + " " + reviewed}
           </small>
         </div>
         <button
@@ -821,12 +853,13 @@ function Feed({ model: { feed, all, details } }) {
           disabled={feed.state === "loading"}
         >
           <RefreshCw />
-          Päivitä
+          {tr("Päivitä")}
         </button>
       </div>
       <p>
-        Wikipedia tarkistetaan viiden minuutin välein. Artikkelin muokkaus voi
-        koskea myös muuta kuin hankkeen etenemistä. Tunnistettuja tilakenttiä on{" "}
+        {tr(
+          "Wikipedia tarkistetaan viiden minuutin välein. Artikkelin muokkaus voi koskea myös muuta kuin hankkeen etenemistä. Tunnistettuja tilakenttiä",
+        )}{" "}
         {Object.values(feed.items).filter((e) => e.phase !== undefined).length}.
       </p>
       {all
@@ -841,36 +874,37 @@ function Feed({ model: { feed, all, details } }) {
               <button onClick={() => details(p)}>
                 <b>{p.name}</b>
                 <small>
-                  {format(e.timestamp)}{" "}
-                  {e.phase !== undefined && " · " + phases[e.phase]}
+                  {format(e.timestamp, language)}{" "}
+                  {e.phase !== undefined && " · " + tr(phases[e.phase])}
                 </small>
               </button>
-              <External href={diff(e)}>Muutos</External>
+              <External href={diff(e)}>{tr("Muutos")}</External>
             </div>
           );
         })}
     </div>
   );
 }
-function Help() {
+function Help({ language }) {
+  const tr = (value) => t(value, language);
   return (
     <div className="win-scroll info-body">
       <h2>Bharat Tracker</h2>
       <p>
-        Hankkeita, joita on edistetty tai avattu Intiassa BJP:n johtamien
-        hallitusten aikana vuodesta 2014 lähtien. Mukana on myös aiemmin
-        käynnistyneitä hankkeita sekä osavaltioiden ja yritysten investointeja.
+        {tr(
+          "Intian infrastruktuurihankkeita ja historiallisia vertailukohteita. Mukana on valtion, osavaltioiden ja yritysten investointeja.",
+        )}
       </p>
-      <h3>Käyttö</h3>
+      <h3>{tr("Käyttö")}</h3>
       <p>
-        Valitse hanke kartalta tai luettelosta. Voit siirtää ikkunaa
-        otsikkopalkista ja suurentaa sen kaksoisnapsauttamalla. Henkilön nimeä
-        painamalla avaat urapolun ja hankeyhteydet.
+        {tr(
+          "Valitse hanke kartalta tai luettelosta. Voit siirtää ikkunaa otsikkopalkista ja suurentaa sen kaksoisnapsauttamalla. Henkilön nimeä painamalla avaat urapolun ja hankeyhteydet.",
+        )}
       </p>
       <dl>
         {[
           ["Ctrl + K", "Hae"],
-          ["1 / 2 / 3", "Kartta / hanketaulukko / henkilöt"],
+          ["1 / 2 / 3 / 4", "Kartta / hanketaulukko / henkilöt / yhtiöt"],
           ["Home", "Näytä koko Intia"],
           ["+ / −", "Muuta mittakaavaa"],
           ["M", "Mittaa linnuntietä pisteiden välillä"],
@@ -879,23 +913,21 @@ function Help() {
         ].map(([key, val]) => (
           <div key={key}>
             <dt>{key}</dt>
-            <dd>{val}</dd>
+            <dd>{tr(val)}</dd>
           </div>
         ))}
       </dl>
-      <h3>Aineisto</h3>
+      <h3>{tr("Aineisto")}</h3>
       <p>
-        Kooste {reviewed}. Tarkemmat lähteet löytyvät hankkeiden ja henkilöiden
-        ikkunoista. Kustannukset ovat eri vuosien arvioita Intian rupioina.
-        Rajatuissa hankkeissa tila koskee mainittua vaihetta. Wikipedia-haussa
-        tunnistettu tilakenttä korvaa koosteessa olevan tilan vain erikseen
-        valituissa kohteissa.
+        {tr("Hankekooste")} {reviewed}.{" "}
+        {tr(
+          "Tarkemmat lähteet löytyvät hankkeiden ja henkilöiden ikkunoista. Kustannukset ovat eri vuosien arvioita Intian rupioina. Rajatuissa hankkeissa tila koskee mainittua vaihetta. Wikipedia-haussa tunnistettu tilakenttä korvaa koosteessa olevan tilan vain erikseen valituissa kohteissa.",
+        )}
       </p>
       <p>
-        Reittiviivat, maantiet ja karttapisteet ovat suuntaa antavia. Läheiset
-        merkit väistävät toisiaan kartalla. Sijaintikartta näyttää hankkeen oman
-        viitepisteen. Luonnonmaantieteellinen kartta noudattaa Natural Earthin
-        rajauksia. Valokuvat on pienennetty Wikimedia Commonsista.
+        {tr(
+          "Reittiviivat, maantiet ja karttapisteet ovat suuntaa antavia. Läheiset merkit väistävät toisiaan kartalla. Sijaintikartta näyttää hankkeen oman viitepisteen. Luonnonmaantieteellinen kartta noudattaa Natural Earthin rajauksia. Valokuvat on pienennetty Wikimedia Commonsista.",
+        )}
       </p>
       <External href="https://www.naturalearthdata.com/">
         Natural Earth
@@ -924,11 +956,16 @@ export function Window({ panel, model, back }) {
       {type === "person" && <Person id={id} model={model} />}
       {type === "agency" && <Agency id={id} model={model} />}
       {type === "gallery" && (
-        <Gallery p={p} index={panel.index} open={model.open} />
+        <Gallery
+          language={model.language}
+          p={p}
+          index={panel.index}
+          open={model.open}
+        />
       )}
       {type === "comparison" && <Comparison model={model} />}
       {type === "feed" && <Feed model={model} />}
-      {type === "help" && <Help />}
+      {type === "help" && <Help language={model.language} />}
     </WindowFrame>
   );
 }

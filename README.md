@@ -1,10 +1,10 @@
 # Bharat Tracker
 
-Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.3 on 105 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
+Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.4 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
 
-Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta avautuu koko maailman näkymään Intia keskellä. Hankemerkeissä luokka näkyy sekä värinä että kuvakkeena. Yhtiöprofiileissa on lisensoitu logo silloin, kun sellainen on saatavilla; muissa käytetään tekstilyhennettä. Osa hankkeiden, henkilöiden ja yhtiöiden kuvausteksteistä on lähdeaineiston vuoksi suomeksi.
+Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta avautuu Intiaan. Hankemerkeissä luokka näkyy sekä värinä että kuvakkeena. Yhtiöprofiileissa on lisensoitu logo silloin, kun sellainen on saatavilla; muissa käytetään tekstilyhennettä. Kuvaukset ja osa käyttöliittymän teksteistä on konekäännetty.
 
 - Valitse hanke kartalta, reittiviivalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
 - Kuvasta aukeaa suurennettava galleria. Henkilön nimeä painamalla löydät urapolun, hankekohtaiset roolit ja yhteiset hankkeet muiden henkilöiden kanssa. Voit rajata kartan henkilön hankkeisiin.
@@ -13,6 +13,12 @@ Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta a
 - Karttatasot-valikosta valitset katukartan, maaston ja aineistot. Kartan ohjaimella siirryt koko maailmaan tai koko Intiaan. Intian ulkoraja erottuu maailmankartalla. Reittiselitteestä näytät ja piilotat rautatie- ja tiehankkeita erikseen. M käynnistää etäisyysmittauksen. Home palauttaa koko Intian näkymän.
 - Kirjanmerkit ja viimeisin onnistunut lähdehaku tallentuvat paikallisesti. Työpöytäsovelluksen ja verkkoversion tallennukset ovat erilliset.
 - Kartan väyläviivat ovat suuntaa antavia, ja kuvat voivat olla kuvituskuvia. Läheiset hankemerkit siirtyvät sivuun toisistaan.
+
+## Analyysi
+
+Analyysi-paneelissa voit säätää tilastotason peittävyyttä, piilottaa hankkeet ja viedä rajauksen GeoJSON-tiedostoksi. Pisteet ja reitit ovat suuntaa antavia (WGS 84). Hankkeen paikkatietoanalyysi käyttää pallomaista etäisyyttä ja alkusuuntaa maantieteellisestä pohjoisesta myötäpäivään. Sädehaku käyttää hankkeiden viitepisteitä.
+
+Tilastotasot perustuvat Reserve Bank of Indian julkaisuun Handbook of Statistics on Indian States, taulukot 139, 140 ja 141. Lähdelinkit ovat tiedostossa src/map/regions.json ja paneelissa. Vuoden 2025 maaliskuun luvut kattavat verkkoon liitetyn uusiutuvan sähkötehon (pienvesivoima mukana) ja rataverkon pituuden. Valtateiden pituus on joulukuulta. Jammu ja Kashmir sekä Ladakh näkyvät liikennetasoilla yhteisluvulla. Dadra ja Nagar Haveli sekä Daman ja Diu on laskettu yhteen sähkötehossa. Aluerajat on yksinkertaistettu Natural Earthin 1:10m-aineistosta. Harmaa väri tarkoittaa puuttuvaa tietoa.
 
 ## Kehitys
 

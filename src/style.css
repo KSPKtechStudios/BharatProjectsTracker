@@ -195,11 +195,7 @@ header {
   height: 32px;
 }
 .brand img {
-  width: 26px;
-  height: 26px;
-}
-.brand img {
-  width: 32px;
+  width: 64px;
   height: 32px;
 }
 .brand:hover {
@@ -1863,7 +1859,7 @@ dd {
     font-size: 14px;
   }
   .brand img {
-    width: 23px;
+    width: 46px;
     height: 23px;
   }
   .menubar .menu > button {
@@ -2415,5 +2411,153 @@ dd {
 @media (pointer: coarse) {
   .row-actions .target {
     opacity: 1;
+  }
+}
+.agency-symbol[data-logo="NHAI"] img {
+  object-fit: cover;
+  object-position: right;
+  background: white;
+}
+.agency-symbol {
+  overflow: hidden;
+}
+.agency-symbol b {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.console.mapbox {
+  right: 62px;
+  top: 17px;
+  display: block;
+  border-radius: 3px;
+  max-height: calc(100% - 65px);
+  overflow: auto;
+  font-size: 12px;
+}
+.console-head {
+  background: #172c41;
+  color: white;
+  padding: 0 12px;
+  gap: 9px;
+  height: 34px;
+  width: 100%;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.console-head:hover {
+  background: #28506e;
+  color: white;
+}
+.console-head[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.console-tools {
+  padding: 12px;
+  width: 258px;
+  display: grid;
+  gap: 12px;
+  color: #294057;
+}
+.console-tools select,
+.analysis select {
+  background: white;
+  border: 1px solid #b0bfce;
+  border-radius: 2px;
+  color: #153352;
+  padding: 5px;
+  font: inherit;
+}
+.console-tools select {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+.console-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.console-line input[type="range"] {
+  width: 85px;
+  min-width: 0;
+}
+.console-line input[type="checkbox"] {
+  margin-right: 0;
+}
+.console-line:has(input[type="checkbox"]) {
+  justify-content: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.ramp {
+  display: flex;
+  font: 11px monospace;
+}
+.ramp span {
+  flex: 1;
+  border-top: 9px solid;
+  padding-top: 4px;
+}
+.console-tools small {
+  color: #647789;
+  margin-top: -7px;
+}
+.analysis {
+  padding: 8px 0;
+  font-size: 12px;
+}
+.analysis summary {
+  margin-bottom: 8px;
+}
+.analysis label {
+  margin-right: 10px;
+}
+.analysis table {
+  width: 100%;
+  font: 12px monospace;
+  text-align: right;
+  border-collapse: collapse;
+}
+.analysis td,
+.analysis th {
+  padding: 5px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.analysis tr:nth-child(even) {
+  background: #f3f6fa;
+}
+.legend i {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: white;
+}
+.legend i svg {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+.legend.mapbox {
+  width: max-content;
+  max-width: 215px;
+}
+@media (max-width: 780px) {
+  .console.mapbox {
+    top: 60px;
+    right: 58px;
+  }
+  .console-tools {
+    width: min(245px, 70vw);
+  }
+  .language-select span {
+    display: none;
+  }
+  .legend i {
+    width: 16px;
+    height: 16px;
   }
 }

@@ -417,8 +417,15 @@ const fr = {
   Karttaselite: "Légende de la carte",
 };
 
-const dictionaries = { en, hi, fr };
+import additional from "./translations.json";
+const dictionaries = {
+  en: { ...additional.en, ...en },
+  hi: { ...additional.hi, ...hi },
+  fr: { ...additional.fr, ...fr },
+};
 
 export function translate(value, language = "fi") {
-  return dictionaries[language]?.[value] ?? value;
+  return Object.hasOwn(dictionaries[language] || {}, value)
+    ? dictionaries[language][value]
+    : value;
 }

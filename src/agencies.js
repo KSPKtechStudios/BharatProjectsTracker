@@ -1,6 +1,25 @@
 import logoCredits from "./logoCredits.json";
 
+const aliases = {
+  NHAI: "National Highways Authority of India",
+  NHIDCL: "National Highways & Infrastructure Development Corporation",
+  NCRTC: "National Capital Region Transport Corporation",
+  MSRDC: "Maharashtra State Road Development Corporation",
+  UPEIDA: "Uttar Pradesh Expressways Industrial Development Authority",
+  NPCIL: "Nuclear Power Corporation of India",
+  MMRDA: "Mumbai Metropolitan Region Development Authority",
+  AAI: "Airports Authority of India",
+  "Rail Vikas Nigam": "Rail Vikas Nigam Limited",
+  Tieliikenneministeriö: "Ministry of Road Transport and Highways",
+  "Intian tieliikenneministeriö": "Ministry of Road Transport and Highways",
+  "Intian parlamentti": "Parliament of India",
+  "Andhra Pradeshin hallitus": "Government of Andhra Pradesh",
+  "Intian kauppaministeriö · India Trade Promotion Organisation":
+    "India Trade Promotion Organisation",
+};
+export const canonicalAgency = (name) => aliases[name] || name;
 const logos = {
+  [aliases.NHAI]: "NHAI",
   "National Capital Region Transport Corporation": "NCRTC",
   "Delhi Metro Rail Corporation": "DMRC",
   "Airports Authority of India": "AAI",
@@ -21,6 +40,10 @@ export function logoForAgency(name) {
 }
 
 export function initialsForAgency(name) {
+  const acronym = Object.keys(aliases).find(
+    (key) => aliases[key] === name && /^[A-Z]+$/.test(key),
+  );
+  if (acronym) return acronym;
   const known = {
     "National Highways Authority of India": "NHAI",
     "National Highways & Infrastructure Development Corporation": "NHIDCL",

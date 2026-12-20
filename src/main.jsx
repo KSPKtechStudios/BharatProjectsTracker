@@ -39,7 +39,14 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter/index.css";
 import IndiaMap, { coords, icons } from "./Map";
-import { projects, categories, phases, colors, wiki } from "./projects";
+import {
+  migrateBookmarks,
+  projects,
+  categories,
+  phases,
+  colors,
+  wiki,
+} from "./projects";
 import { people } from "./people";
 import { useFeed, read, save } from "./feed";
 import { image } from "./photos";
@@ -86,7 +93,7 @@ const columns = [
   ["Kustannusarvio", (p) => p.cost || ""],
   ["Toteuttaja", (p) => p.agency],
 ];
-function exportCsv(items) {
+function writeCsv(items, tr) {
   const csv = [
     ...columns,
     ["Leveysaste", (p) => p.point[0]],
@@ -101,8 +108,8 @@ function exportCsv(items) {
     ["Lähde", (p) => wiki(p.title)],
   ];
   const rows = [
-    csv.map(([label]) => label),
-    ...items.map((p) => csv.map(([, get]) => get(p))),
+    csv.map(([label]) => tr(label)),
+    ...items.map((p) => csv.map(([, get]) => tr(get(p)))),
   ];
   const text = rows
     .map((row) =>
@@ -115,18 +122,18 @@ function exportCsv(items) {
   link.href = URL.createObjectURL(
     new Blob(["\uFEFF", text], { type: "text/csv;charset=utf-8" }),
   );
-  link.download = "Bharat-hankkeet.csv";
+  link.download = "Bharat-" + tr("Hankkeet") + ".csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 3000);
 }
-function Clock() {
+function Clock({ tr }) {
   const [now, set] = useState(new Date());
   useEffect(() => {
     const t = setInterval(() => set(new Date()), 10000);
     return () => clearInterval(t);
   }, []);
   return (
-    <div className="clock" title="Intian paikallisaika">
+    <div className="clock" title={tr("Intian paikallisaika")}>
       <i>☸</i>
       {now.toLocaleTimeString("en-GB", {
         timeZone: "Asia/Kolkata",
@@ -293,12 +300,17 @@ function SortIcon({ field, sort }) {
 }
 function App() {
   const feed = useFeed();
-  const [language, setLanguage] = useState(() => read("language", "fi"));
+  const [language, setLanguage] = useState(() => {
+    const saved = read("language", "fi");
+    return Object.hasOwn(languageNames, saved) ? saved : "fi";
+  });
   const tr = (value) => t(value, language);
   useEffect(() => {
     document.documentElement.lang = language;
+    document.title = "Bharat Tracker • " + tr("Intian suurhankkeet");
     save("language", language);
   }, [language]);
+  const exportCsv = (items) => writeCsv(items, tr);
   const [tab, setTab] = useState(0),
     [q, setQ] = useState(""),
     [personQ, setPersonQ] = useState("");
@@ -306,7 +318,7 @@ function App() {
     [status, setStatus] = useState(-1),
     [onlySaved, setOnlySaved] = useState(false);
   const [group, setGroup] = useState(null),
-    [saved, setSaved] = useState(() => read("bookmarks", []));
+    [saved, setSaved] = useState(() => migrateBookmarks(read("bookmarks", [])));
   const [sort, setSort] = useState({ field: -1, descending: false }),
     [compare, setCompare] = useState([]);
   const [side, setSide] = useState(true),
@@ -345,7 +357,17 @@ function App() {
     () =>
       projects.map((p) => ({
         ...p,
-        name: language === "fi" ? p.name : p.title || p.name,
+        name: language === "fi" ? p.name : tr(p.title) || p.name,
+        summary: tr(p.summary),
+        metric: tr(p.metric),
+        caption: tr(p.caption),
+        location: p.location.split(" · ").map(tr).join(" · "),
+        cost: p.cost
+          ?.replace("mrd.", tr("mrd."))
+          .replace("1. vaihe", tr("1. vaihe")),
+        links: Object.fromEntries(
+          Object.entries(p.links).map(([k, v]) => [k, tr(v)]),
+        ),
         phase: feed.items[p.id]?.phase ?? p.phase,
       })),
     [feed.items, language],
@@ -366,6 +388,9 @@ function App() {
           p.title,
           p.location,
           p.agency,
+          initialsForAgency(p.agency),
+          tr(categories[p.category]),
+          tr(phases[p.phase]),
           categories[p.category],
           p.summary,
           ...Object.keys(p.links).map((k) => people[k][0]),
@@ -383,7 +408,7 @@ function App() {
           sort.field === 5
             ? parseFloat(x.replaceAll(" ", "").replace(",", ".")) -
               parseFloat(y.replaceAll(" ", "").replace(",", "."))
-            : x.localeCompare(y, "fi", { numeric: true });
+            : x.localeCompare(y, language, { numeric: true });
         return delta * (sort.descending ? -1 : 1);
       });
     }
@@ -391,7 +416,11 @@ function App() {
   }, [all, group, q, onlySaved, saved, type, status, sort]);
   const directory = personIds.filter((id) =>
     searchText(
-      [...people[id], ...linksFor(id).map((p) => p.name)].join(" "),
+      [
+        ...people[id],
+        tr(people[id][1]),
+        ...all.filter((p) => p.links[id]).map((p) => p.name),
+      ].join(" "),
     ).includes(searchText(personQ.trim())),
   );
   const agencies = [...new Set(projects.map((p) => p.agency))].sort((a, b) =>
@@ -401,7 +430,9 @@ function App() {
     searchText(
       name +
         " " +
-        projects
+        initialsForAgency(name) +
+        " " +
+        all
           .filter((p) => p.agency === name)
           .map((p) => p.name + " " + p.title + " " + p.location)
           .join(" "),
@@ -452,13 +483,13 @@ function App() {
     setPanels([]);
     setFocus({ ...p });
   }
-  function showGroup(rows, label = "Vertailu") {
+  function showGroup(rows, label = "Vertailu", circle) {
     go(0);
     reset();
     setSide(true);
     setPanels([]);
     setGroup({ ids: rows.map((p) => p.id), label });
-    setFocus({ list: rows });
+    setFocus({ list: rows, circle });
   }
   function byPerson(id) {
     showGroup(
@@ -736,7 +767,7 @@ function App() {
           </div>
           {group && (
             <button className="group-filter" onClick={() => reset()}>
-              {group.label}
+              {tr(group.label)}
               <X />
             </button>
           )}
@@ -797,7 +828,7 @@ function App() {
             <i className={feed.state} />
             {feed.state === "offline" ? tr("Paikallinen") : tr("Päivitykset")}
           </button>
-          <Clock />
+          <Clock tr={tr} />
           <label className="language-select" title={tr("Vaihda kieltä")}>
             <span>{tr("Kieli")}</span>
             <select
@@ -842,7 +873,7 @@ function App() {
                 key={name}
                 onClick={() => go(i)}
                 aria-pressed={tab === i}
-                title={name + " (" + (i + 1) + ")"}
+                title={tr(name) + " (" + (i + 1) + ")"}
               >
                 <Icon />
                 {tr(name)}
@@ -903,12 +934,12 @@ function App() {
         <i />
         <button
           className="export"
-          title="Vie rajatut hankkeet CSV-tiedostoon"
+          title={tr("Vie rajatut hankkeet CSV-tiedostoon")}
           disabled={!items.length}
           onClick={() => exportCsv(items)}
         >
           <Download />
-          <span>Vie CSV</span>
+          <span>{tr("Vie CSV")}</span>
         </button>
       </div>
       <main>
@@ -918,10 +949,10 @@ function App() {
             className={mobile ? "shown" : ""}
           >
             <div className="list-heading">
-              <h2>Hankkeet</h2>
+              <h2>{tr("Hankkeet")}</h2>
               <b>{items.length}</b>
               <button
-                title="Järjestä nimen mukaan"
+                title={tr("Järjestä nimen mukaan")}
                 aria-pressed={sort.field === 0}
                 className="right"
                 onClick={() => order(0)}
@@ -929,7 +960,7 @@ function App() {
                 <SortIcon field={0} sort={sort} />
               </button>
               <button
-                title="Piilota sivupalkki"
+                title={tr("Piilota sivupalkki")}
                 onClick={() => {
                   setSide(false);
                   setMobile(false);
@@ -963,7 +994,7 @@ function App() {
                     />
                     <button
                       className="target"
-                      title="Paikanna kartalla"
+                      title={tr("Paikanna kartalla")}
                       onClick={() => {
                         setMobile(false);
                         setFocus({ ...p });
@@ -978,7 +1009,7 @@ function App() {
             </div>
             <div
               className="resize"
-              title="Muuta leveyttä vetämällä"
+              title={tr("Muuta leveyttä vetämällä")}
               onPointerDown={(e) =>
                 e.currentTarget.setPointerCapture(e.pointerId)
               }
@@ -1002,7 +1033,7 @@ function App() {
               setSide(true);
             }}
           >
-            <List /> Hankkeet · {items.length}
+            <List /> {tr("Hankkeet")} · {items.length}
           </button>
         )}
         <IndiaMap
@@ -1050,7 +1081,7 @@ function App() {
                           </button>
                         </th>
                       ))}
-                      <th>Työkalut</th>
+                      <th>{tr("Työkalut")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1086,7 +1117,7 @@ function App() {
                               />
                               <button
                                 onClick={() => locate(p)}
-                                title="Paikanna kartalla"
+                                title={tr("Paikanna kartalla")}
                               >
                                 <Crosshair />
                               </button>
@@ -1096,7 +1127,7 @@ function App() {
                                   compare.length >= 3 && !compare.includes(p.id)
                                 }
                                 onClick={() => addToComparison(p.id)}
-                                title="Lisää tai poista vertailusta"
+                                title={tr("Lisää tai poista vertailusta")}
                               >
                                 <GitCompareArrows />
                               </button>
@@ -1121,10 +1152,10 @@ function App() {
                       <Portrait id={id} />
                       <span>
                         <b>{people[id][0]}</b>
-                        <small>{people[id][1]}</small>
+                        <small>{tr(people[id][1])}</small>
                         <span>
                           {linksFor(id).length}{" "}
-                          {linksFor(id).length === 1 ? "hanke" : "hanketta"}
+                          {tr(linksFor(id).length === 1 ? "hanke" : "hanketta")}
                         </span>
                       </span>
                       <ChevronRight />
@@ -1150,7 +1181,7 @@ function App() {
                         className="agency-row"
                         onClick={() => showAgency(name)}
                       >
-                        <span className="agency-symbol">
+                        <span className="agency-symbol" data-logo={logo}>
                           {logo ? (
                             <img
                               src={
@@ -1164,7 +1195,12 @@ function App() {
                           )}
                         </span>
                         <span>
-                          <b>{name}</b>
+                          <b>
+                            {name}
+                            {name === "National Highways Authority of India"
+                              ? " (NHAI)"
+                              : ""}
+                          </b>
                           <small>{typeNames}</small>
                           <span>
                             {related.length}{" "}

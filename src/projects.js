@@ -1076,8 +1076,22 @@ const roles = {
   },
 };
 import { moreProjects, moreGallery } from "./moreProjects";
-export const projects = [...collection, ...moreProjects].map((p) => ({
+import infrastructure from "./infrastructure.json";
+import { canonicalAgency } from "./agencies";
+const mergedIds = { 112: 12, 221: 20, 222: 13 };
+export const migrateBookmarks = (ids) => [
+  ...new Set(ids.map((id) => mergedIds[id] ?? id)),
+];
+export const projects = [
+  ...collection,
+  ...moreProjects.filter((p) => !mergedIds[p.id]),
+  ...infrastructure,
+].map((p) => ({
   ...p,
+  agency: canonicalAgency(p.agency),
+  route:
+    p.route ??
+    moreProjects.find((other) => mergedIds[other.id] === p.id)?.route,
   links: { ...p.links, ...roles[p.id] },
 }));
 export const gallery = {
@@ -1087,11 +1101,12 @@ export const gallery = {
   5: ["5_2", "5_1", "5_3"],
   7: ["7_1", "7_2"],
   9: ["9_1"],
-  12: ["12_3", "12_2"],
+  12: ["12_3", "12_2", 112],
+  13: [222],
   15: ["15_3", "15_4"],
   17: ["17_1", "17_2", "17_4"],
   19: ["19_2", "19_3", "19_4"],
-  20: ["20_1"],
+  20: ["20_1", 221],
   21: ["21_1", "21_2", "21_3"],
   24: ["24_1", "24_2"],
   25: ["25_1"],

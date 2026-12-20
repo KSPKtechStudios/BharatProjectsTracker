@@ -1,0 +1,431 @@
+[
+  {
+    "id": 300,
+    "name": "Kochin kansainvälinen lentoasema",
+    "location": "Kerala",
+    "point": [
+      10.152,
+      76.402
+    ],
+    "title": "Cochin International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "COK / VOCI",
+    "agency": "Cochin International Airport Limited",
+    "summary": "Kochin lentoaseman aurinkovoimalat tuottavat vuositasolla kentän sähkönkulutusta vastaavan määrän energiaa.",
+    "links": {},
+    "photo": 300
+  },
+  {
+    "id": 301,
+    "name": "Kempegowdan kansainvälinen lentoasema",
+    "location": "Karnataka",
+    "point": [
+      13.198,
+      77.706
+    ],
+    "title": "Kempegowda International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "BLR / VOBL",
+    "agency": "Bangalore International Airport Limited",
+    "summary": "Bengalurun toisen terminaalin suunnittelussa käytetään istutuksia ja bamburakenteita. Kentällä on kaksi rinnakkaista kiitotietä.",
+    "links": {},
+    "photo": 301
+  },
+  {
+    "id": 302,
+    "name": "Rajiv Gandhin kansainvälinen lentoasema",
+    "location": "Telangana",
+    "point": [
+      17.24,
+      78.43
+    ],
+    "title": "Rajiv Gandhi International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "HYD / VOHS",
+    "agency": "GMR Hyderabad International Airport Limited",
+    "summary": "Shamshabadissa sijaitseva kenttä palvelee Hyderabadin seutua. Laajennukseen sisältyy lisää matkustajasiltoja ja asematasoja.",
+    "links": {},
+    "photo": 302
+  },
+  {
+    "id": 303,
+    "name": "Chennain kansainvälinen lentoasema",
+    "location": "Tamil Nadu",
+    "point": [
+      12.994,
+      80.17
+    ],
+    "title": "Chennai International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "MAA / VOMM",
+    "agency": "AAI",
+    "summary": "Uusi kansainvälinen terminaali yhdistää kotimaan terminaaleja. Kentälle pääsee myös metrolla.",
+    "links": {},
+    "photo": 303
+  },
+  {
+    "id": 304,
+    "name": "Indira Gandhin kansainvälinen lentoasema",
+    "location": "Delhi",
+    "point": [
+      28.556,
+      77.1
+    ],
+    "title": "Indira Gandhi International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "DEL / VIDP",
+    "agency": "Delhi International Airport Limited",
+    "summary": "Delhin lentoaseman neljäs kiitotie ja itäinen rullaustiesilta vähentävät koneiden rullausmatkoja.",
+    "links": {},
+    "photo": 304
+  },
+  {
+    "id": 305,
+    "name": "Ahmedabadin lentoasema",
+    "location": "Gujarat",
+    "point": [
+      23.073,
+      72.635
+    ],
+    "title": "Sardar Vallabhbhai Patel International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "AMD / VAAH",
+    "agency": "Ahmedabad International Airport Limited",
+    "summary": "Kenttä palvelee Ahmedabadia ja Gandhinagaria. Uudistukset kattavat terminaalit ja kiitotien päällysteen.",
+    "links": {},
+    "photo": 305
+  },
+  {
+    "id": 306,
+    "name": "Kolkatan kansainvälinen lentoasema",
+    "location": "Länsi-Bengali",
+    "point": [
+      22.655,
+      88.446
+    ],
+    "title": "Netaji Subhas Chandra Bose International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "CCU / VECC",
+    "agency": "AAI",
+    "summary": "Dum Dumin lentoaseman yhteinen matkustajaterminaali palvelee kotimaan ja kansainvälisiä lentoja.",
+    "links": {},
+    "photo": 306
+  },
+  {
+    "id": 307,
+    "name": "Chandigarhin lentoasema",
+    "location": "Punjab",
+    "point": [
+      30.67,
+      76.79
+    ],
+    "title": "Chandigarh Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "IXC / VICG",
+    "agency": "Chandigarh International Airport Limited",
+    "summary": "Mohaliin vuonna 2015 avattu terminaali palvelee Chandigarhin, Punjabin ja Haryanan matkustajia.",
+    "links": {
+      "51": "Vihki terminaalin käyttöön vuonna 2015."
+    },
+    "photo": 307
+  },
+  {
+    "id": 308,
+    "name": "Tiruchirappallin kansainvälinen lentoasema",
+    "location": "Tamil Nadu",
+    "point": [
+      10.765,
+      78.71
+    ],
+    "title": "Tiruchirappalli International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "TRZ / VOTR",
+    "agency": "AAI",
+    "summary": "Vuonna 2024 avattu terminaali yhdistää teräksisen kattorakenteen alueen temppeliarkkitehtuurin aiheisiin.",
+    "links": {
+      "51": "Vihki terminaalin käyttöön vuonna 2024."
+    },
+    "photo": 308
+  },
+  {
+    "id": 309,
+    "name": "Veer Savarkarin kansainvälinen lentoasema",
+    "location": "Andamaanit ja Nikobaarit",
+    "point": [
+      11.642,
+      92.73
+    ],
+    "title": "Veer Savarkar International Airport",
+    "category": 4,
+    "phase": 2,
+    "metric": "IXZ / VOPB",
+    "agency": "AAI",
+    "summary": "Port Blairin uuden terminaalin simpukkaa muistuttava katto tuo luonnonvaloa matkustajahalliin.",
+    "links": {
+      "51": "Vihki terminaalin käyttöön vuonna 2023."
+    },
+    "photo": 309
+  },
+  {
+    "id": 310,
+    "name": "Kochin satama",
+    "location": "Kerala",
+    "point": [
+      9.965,
+      76.26
+    ],
+    "title": "Cochin Port",
+    "category": 5,
+    "phase": 2,
+    "metric": "IN COK",
+    "agency": "Cochin Port Authority",
+    "summary": "Sataman toiminta jakautuu Willingdonin saarelle ja Vallarpadamin konttiterminaaliin.",
+    "links": {},
+    "photo": 310
+  },
+  {
+    "id": 311,
+    "name": "Visakhapatnamin satama",
+    "location": "Andhra Pradesh",
+    "point": [
+      17.69,
+      83.29
+    ],
+    "title": "Visakhapatnam Port",
+    "category": 5,
+    "phase": 2,
+    "metric": "IN VTZ",
+    "agency": "Visakhapatnam Port Authority",
+    "summary": "Sisä- ja ulkosatama palvelevat muun muassa malmin, hiilen ja öljytuotteiden kuljetuksia.",
+    "links": {},
+    "photo": 311
+  },
+  {
+    "id": 312,
+    "name": "Chennain satama",
+    "location": "Tamil Nadu",
+    "point": [
+      13.1,
+      80.3
+    ],
+    "title": "Chennai Port",
+    "category": 5,
+    "phase": 2,
+    "metric": "IN MAA",
+    "agency": "Chennai Port Authority",
+    "summary": "Bengalinlahden rannikon keinotekoinen satama käsittelee kontteja, ajoneuvoja ja irtolastia. Kuva on vuodelta 1996.",
+    "links": {},
+    "photo": 312
+  },
+  {
+    "id": 313,
+    "name": "New Mangaloren satama",
+    "location": "Karnataka",
+    "point": [
+      12.93,
+      74.81
+    ],
+    "title": "New Mangalore Port",
+    "category": 5,
+    "phase": 2,
+    "metric": "IN NML",
+    "agency": "New Mangalore Port Authority",
+    "summary": "Panamburin syvävesisatama palvelee Karnatakan öljynjalostusta ja tavaravientiä Arabianmerelle.",
+    "links": {},
+    "photo": 313
+  },
+  {
+    "id": 314,
+    "name": "Deendayalin satama",
+    "location": "Gujarat",
+    "point": [
+      23.01,
+      70.22
+    ],
+    "title": "Kandla Port",
+    "category": 5,
+    "phase": 2,
+    "metric": "IN IXY",
+    "agency": "Deendayal Port Authority",
+    "summary": "Kandlan satama Kutchinlahdella käsittelee kuivia irtolasteja ja nestemäisiä tuotteita erillisillä laitureilla.",
+    "links": {},
+    "photo": 314
+  },
+  {
+    "id": 317,
+    "name": "Idukkin pato",
+    "location": "Kerala",
+    "point": [
+      9.844,
+      76.976
+    ],
+    "title": "Idukki Dam",
+    "category": 3,
+    "phase": 2,
+    "metric": "168,91 m",
+    "agency": "Kerala State Electricity Board",
+    "summary": "Periyarjoen kaksoiskaareva pato tukeutuu kahden kallion väliin. Vesi johdetaan Moolamattomin maanalaiseen voimalaan.",
+    "links": {},
+    "photo": 317
+  },
+  {
+    "id": 318,
+    "name": "Bhakran pato",
+    "location": "Himachal Pradesh",
+    "point": [
+      31.411,
+      76.433
+    ],
+    "title": "Bhakra Dam",
+    "category": 3,
+    "phase": 2,
+    "metric": "226 m",
+    "agency": "Bhakra Beas Management Board",
+    "summary": "Sutlejjoen betoninen painovoimapato muodostaa Gobind Sagarin altaan kastelua ja sähköntuotantoa varten.",
+    "links": {},
+    "photo": 318
+  },
+  {
+    "id": 319,
+    "name": "Hirakudin pato",
+    "location": "Odisha",
+    "point": [
+      21.57,
+      83.87
+    ],
+    "title": "Hirakud Dam",
+    "category": 3,
+    "phase": 2,
+    "metric": "4,8 km",
+    "agency": "Government of Odisha",
+    "summary": "Mahanadijoen pääpato ja pitkät sivupenkereet säätelevät tulvia ja varastoivat kasteluvettä.",
+    "links": {},
+    "photo": 319
+  },
+  {
+    "id": 320,
+    "name": "Kansallinen sotamuistomerkki",
+    "location": "Delhi",
+    "point": [
+      28.613,
+      77.234
+    ],
+    "title": "National War Memorial (India)",
+    "category": 6,
+    "phase": 2,
+    "metric": "2019",
+    "agency": "Ministry of Defence",
+    "summary": "India Gaten lähellä sijaitseva muistomerkki koostuu neljästä sisäkkäisestä kehästä ja keskellä olevasta obeliskista.",
+    "links": {
+      "51": "Vihki muistomerkin käyttöön vuonna 2019."
+    },
+    "photo": 320
+  },
+  {
+    "id": 321,
+    "name": "Ramanujan patsas",
+    "location": "Telangana",
+    "point": [
+      17.187,
+      78.317
+    ],
+    "title": "Statue of Equality (Ramanuja)",
+    "category": 6,
+    "phase": 2,
+    "metric": "65,8 m",
+    "agency": "Chinna Jeeyar Trust",
+    "summary": "Muchintalissa sijaitseva kokonaisuus kuvaa filosofi Ramanujaa istuvassa asennossa. Korkeus sisältää jalustan.",
+    "links": {
+      "51": "Vihki patsaan käyttöön vuonna 2022."
+    },
+    "photo": 321
+  },
+  {
+    "id": 322,
+    "name": "Narendra Modi -stadion",
+    "location": "Gujarat",
+    "point": [
+      23.091,
+      72.597
+    ],
+    "title": "Narendra Modi Stadium",
+    "category": 6,
+    "phase": 2,
+    "metric": "132 000",
+    "agency": "Gujarat Cricket Association",
+    "summary": "Ahmedabadin Moteraan uudelleen rakennettu krikettistadion avattiin vuonna 2020. Katsomoon mahtuu 132 000 katsojaa.",
+    "links": {},
+    "photo": 322
+  },
+  {
+    "id": 325,
+    "name": "JP Setu",
+    "location": "Bihar",
+    "point": [
+      25.66,
+      85.108
+    ],
+    "title": "Digha–Sonpur Bridge",
+    "category": 2,
+    "phase": 2,
+    "metric": "4,56 km",
+    "agency": "Indian Railways",
+    "summary": "Kaksitasoinen silta yhdistää Dighan ja Sonpurin Gangesin yli. Junat kulkevat alemmalla tasolla ja ajoneuvot ylemmällä.",
+    "links": {},
+    "photo": 325,
+    "route": [
+      [
+        25.64,
+        85.111
+      ],
+      [
+        25.66,
+        85.108
+      ],
+      [
+        25.68,
+        85.105
+      ]
+    ]
+  },
+  {
+    "id": 326,
+    "name": "Vidyasagar Setu",
+    "location": "Länsi-Bengali",
+    "point": [
+      22.557,
+      88.326
+    ],
+    "title": "Vidyasagar Setu",
+    "category": 2,
+    "phase": 2,
+    "metric": "823 m",
+    "agency": "Hooghly River Bridge Commissioners",
+    "summary": "Kuusikaistainen vinoköysisilta yhdistää Kolkatan ja Howrahin Hooghlyjoen yli. Pääjänne on 457 metriä.",
+    "links": {},
+    "photo": 326,
+    "route": [
+      [
+        22.559,
+        88.322
+      ],
+      [
+        22.557,
+        88.326
+      ],
+      [
+        22.555,
+        88.33
+      ]
+    ]
+  }
+]

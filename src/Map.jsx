@@ -1,3 +1,4 @@
+import { Console } from "./Engineering";
 import React, { useEffect, useRef, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
@@ -105,7 +106,7 @@ const bounds = [
 function world(map) {
   map.invalidateSize();
   const { x, y } = map.getSize();
-  map.setView([22, 78], Math.max(0, Math.log2(Math.min(x / 512, y / 376))), {
+  map.setView([0, 0], Math.max(0, Math.log2(Math.min(x / 256, y / 256))), {
     animate: false,
   });
 }
@@ -150,7 +151,9 @@ function basemap(map, initialLanguage = "fi") {
     opacity: 0.8,
   });
   const names = L.layerGroup().addTo(local);
-  function labelMap(locale = initialLanguage) {
+  let locale = initialLanguage;
+  function labelMap(next) {
+    if (typeof next === "string") locale = next;
     names.clearLayers();
     const z = map.getZoom();
     india.setStyle({ opacity: z > 8 ? 0 : 0.88, weight: z < 3 ? 1.4 : 2.1 });
@@ -178,7 +181,19 @@ function basemap(map, initialLanguage = "fi") {
       ...labels,
       ...translatedWorld,
     ]) {
-      const name = t(sourceName, locale);
+      const code = {
+        INTIA: "IN",
+        PAKISTAN: "PK",
+        NEPAL: "NP",
+        KIINA: "CN",
+        BHUTAN: "BT",
+        BANGLADESH: "BD",
+        MYANMAR: "MM",
+        "SRI LANKA": "LK",
+      }[sourceName];
+      const name = code
+        ? regionNames.of(code).toLocaleUpperCase(locale)
+        : t(sourceName, locale);
       if (z < 3.6 && min === 0) continue;
       if (
         map.getZoom() < min ||
@@ -229,7 +244,11 @@ function home(map) {
   const zoom = Math.log2(
     Math.min((size.y - 52) / 0.084, (size.x - 54) / 0.086) / 256,
   );
-  map.setView([21.75, 81.85], Math.max(2.7, zoom), { animate: false });
+  map.setView(
+    [21.75, 81.85],
+    Math.max(2.7, Number.isFinite(zoom) ? zoom : 4.7),
+    { animate: false },
+  );
 }
 
 function separate(map, projects) {
@@ -237,11 +256,11 @@ function separate(map, projects) {
   return projects.map((p) => {
     const point = map.latLngToLayerPoint(p.point);
     let loc = point;
-    for (let n = 0; n < 120 && used.some((u) => u.distanceTo(loc) < 18); n++) {
+    for (let n = 0; n < 220 && used.some((u) => u.distanceTo(loc) < 24); n++) {
       const angle = n * 2.4;
       loc = point.add([
-        Math.cos(angle) * Math.sqrt(n + 1) * 5,
-        Math.sin(angle) * Math.sqrt(n + 1) * 5,
+        Math.cos(angle) * Math.sqrt(n + 1) * 6,
+        Math.sin(angle) * Math.sqrt(n + 1) * 6,
       ]);
     }
     used.push(loc);
@@ -255,7 +274,9 @@ export const coords = ([lat, lng]) =>
   Math.abs(lng).toFixed(4) +
   (lng < 0 ? "° W" : "° E");
 export const km = (meters) =>
-  (meters / 1000).toLocaleString("fi-FI", { maximumFractionDigits: 2 }) + " km";
+  (meters / 1000).toLocaleString(document.documentElement.lang, {
+    maximumFractionDigits: 2,
+  }) + " km";
 export const distance = (a, b) => L.latLng(a).distanceTo(b);
 
 function pin(p) {
@@ -271,7 +292,7 @@ function pin(p) {
     ),
   });
 }
-function line(group, p, details, selected = false) {
+function line(group, p, details, selected = false, language) {
   const rail = p.category === 0;
   const path = (color, weight, style = {}) =>
     L.polyline(p.route, {
@@ -296,7 +317,12 @@ function line(group, p, details, selected = false) {
       bubblingMouseEvents: false,
     });
     target.bindTooltip(
-      "<b>" + p.name + "</b><br/>" + p.metric + " · Ohjeellinen reitti",
+      "<b>" +
+        p.name +
+        "</b><br/>" +
+        p.metric +
+        " · " +
+        t("Ohjeellinen reitti", language),
       { sticky: true, opacity: 1 },
     );
     target
@@ -331,13 +357,13 @@ function init(node, mini = false) {
   map.on("unload", () => ro.disconnect());
   return map;
 }
-export function Locator({ project: p }) {
+export function Locator({ project: p, language }) {
   const ref = useRef(null);
   useEffect(() => {
     const map = init(ref.current, true);
     map.setView(p.point, 6.15);
     if (p.route) map.fitBounds(p.route, { padding: [22, 22], maxZoom: 7 });
-    const base = basemap(map);
+    const base = basemap(map, language);
     base.local.addTo(map);
     if (p.route) line(map, p);
     L.marker(p.point, {
@@ -348,17 +374,17 @@ export function Locator({ project: p }) {
     L.control
       .zoom({
         position: "topright",
-        zoomInTitle: "Lähennä sijaintia",
-        zoomOutTitle: "Loitonna sijaintia",
+        zoomInTitle: t("Lähennä sijaintia", language),
+        zoomOutTitle: t("Loitonna sijaintia", language),
       })
       .addTo(map);
     L.control.scale({ imperial: false, maxWidth: 70 }).addTo(map);
     return () => map.remove();
-  }, [p.id]);
+  }, [p.id, language]);
   return (
     <div
       className="locator"
-      aria-label={"Sijainti kartalla – " + p.name}
+      aria-label={t("Sijainti kartalla –", language) + p.name}
       ref={ref}
     />
   );
@@ -389,11 +415,15 @@ export default function IndiaMap({
   const [zoom, setZoom] = useState(0),
     [failure, setFailure] = useState(false),
     [points, setPoints] = useState([]);
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    if (focus) setVisible(true);
+  }, [focus]);
   const [expand, setExpand] = useState(true);
   const street = options.street || (!failure && zoom > 8);
   useEffect(() => {
     const map = init(ref.current);
-    world(map);
+    home(map);
     mapRef.current = map;
     base.current = basemap(map, language);
     L.control.attribution({ prefix: false }).addTo(map);
@@ -455,6 +485,13 @@ export default function IndiaMap({
     if (!active) return;
     map.invalidateSize();
     if (!focus) return;
+    if (focus.circle) {
+      map.fitBounds(
+        L.latLng(focus.circle.point).toBounds(focus.circle.radius * 2000),
+        { padding: [35, 35] },
+      );
+      return;
+    }
     if (focus.list) {
       api.current.fit(focus.list);
       return;
@@ -482,18 +519,34 @@ export default function IndiaMap({
       group.clearLayers();
       marks.current = {};
       routes.current = {};
+      if (focus?.circle)
+        L.circle(focus.circle.point, {
+          radius: focus.circle.radius * 1000,
+          color: "#1a5086",
+          weight: 1.6,
+          dashArray: "5 4",
+          fillOpacity: 0.07,
+          interactive: false,
+        }).addTo(group);
+      if (!visible) return;
       if (m.getZoom() < 3.6) {
         if (items.length && !measure) {
           const badge = L.marker([22, 79], {
             icon: L.divIcon({
               className: "india-badge",
               iconSize: [86, 26],
-              html: "Intia · " + items.length,
+              html:
+                new Intl.DisplayNames(language, { type: "region" }).of("IN") +
+                " · " +
+                items.length,
             }),
           }).addTo(group);
           badge
             .getElement()
-            .setAttribute("aria-label", "Siirry Intian hankkeisiin");
+            .setAttribute(
+              "aria-label",
+              t("Siirry Intian hankkeisiin", language),
+            );
           badge.on("click", () => home(m));
           badge.getElement().onkeydown = (e) => {
             if (e.key === "Enter" || e.key === " ") home(m);
@@ -514,6 +567,7 @@ export default function IndiaMap({
               p,
               measure ? null : details,
               p.id === focus?.id,
+              language,
             );
           }
         }
@@ -586,6 +640,8 @@ export default function IndiaMap({
     };
   }, [
     items,
+    visible,
+    language,
     options.routes,
     options.road,
     options.rail,
@@ -662,6 +718,7 @@ export default function IndiaMap({
         className="canvas"
         aria-label={t("Intian hankekartta", language)}
       />
+      <Console {...{ mapRef, language, items, visible, setVisible, measure }} />
       <div className="zoom mapbox">
         <button
           title={t("Lähennä (+)", language)}
@@ -741,6 +798,7 @@ export default function IndiaMap({
           </button>
           {expand &&
             categories.map((name, i) => {
+              const Symbol = icons[i];
               return (
                 <button
                   key={i}
@@ -748,7 +806,9 @@ export default function IndiaMap({
                   aria-pressed={type === i}
                   onClick={() => choose(type === i ? -1 : i)}
                 >
-                  <i style={{ background: colors[i] }}></i>
+                  <i style={{ background: colors[i] }}>
+                    <Symbol />
+                  </i>
                   {t(name, language)}
                   {type === i && <Check size={14} />}
                 </button>
