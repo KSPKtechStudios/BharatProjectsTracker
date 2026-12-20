@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useEffect, useRef, useState } from 'react'
+import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   ArrowLeft,
@@ -20,36 +20,46 @@ import {
   Search,
   Square,
   UserRound,
+  Building2,
   X,
   ZoomIn,
   ZoomOut,
-} from 'lucide-react'
-import { categories, phases, colors, reviewed, wiki, gallery, captions } from './projects'
-import { specifications } from './specs'
-import { people, histories } from './people'
-import credits from './credits.json'
-import { Locator, coords, distance, km, icons } from './Map'
+} from "lucide-react";
+import {
+  categories,
+  phases,
+  colors,
+  reviewed,
+  wiki,
+  gallery,
+  captions,
+} from "./projects";
+import { specifications } from "./specs";
+import { people, histories } from "./people";
+import credits from "./credits.json";
+import { Locator, coords, distance, km, icons } from "./Map";
 
-import { image } from './photos'
+import { image } from "./photos";
 const format = (time) =>
-  new Date(time).toLocaleString('fi-FI', {
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-const diff = (entry) => 'https://en.wikipedia.org/w/index.php?diff=' + entry.revision
+  new Date(time).toLocaleString("fi-FI", {
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+const diff = (entry) =>
+  "https://en.wikipedia.org/w/index.php?diff=" + entry.revision;
 export function External({ href, children }) {
   return (
     <a href={href} target="_blank" rel="noreferrer">
       {children}
       <ArrowUpRight size={14} />
     </a>
-  )
+  );
 }
 export function Save({ active, onClick }) {
-  const label = active ? 'Poista tallennus' : 'Tallenna hanke'
+  const label = active ? "Poista tallennus" : "Tallenna hanke";
   return (
     <button
       className="save"
@@ -57,16 +67,16 @@ export function Save({ active, onClick }) {
       title={label}
       aria-label={label}
       onClick={(e) => {
-        e.stopPropagation()
-        onClick()
+        e.stopPropagation();
+        onClick();
       }}
     >
-      <Bookmark fill={active ? 'currentColor' : 'none'} />
+      <Bookmark fill={active ? "currentColor" : "none"} />
     </button>
-  )
+  );
 }
 export function Phase({ p }) {
-  return <span className={'phase phase' + p.phase}>{phases[p.phase]}</span>
+  return <span className={"phase phase" + p.phase}>{phases[p.phase]}</span>;
 }
 export function Portrait({ id }) {
   return credits[id] ? (
@@ -75,80 +85,91 @@ export function Portrait({ id }) {
     <span className="initials" aria-label={people[id][0]}>
       BD
     </span>
-  )
+  );
 }
 function Credit({ id }) {
-  if (!credits[id]) return null
+  if (!credits[id]) return null;
 
-  const [author, license, url, link] = credits[id]
+  const [author, license, url, link] = credits[id];
   return (
     <small className="credit">
       <a href={url} target="_blank" rel="noreferrer">
-        {author || 'Wikimedia Commons'}
-      </a>{' '}
-      ·{' '}
+        {author || "Wikimedia Commons"}
+      </a>{" "}
+      ·{" "}
       {link ? (
-        <a href={link.replace('http:', 'https:')} target="_blank" rel="noreferrer">
+        <a
+          href={link.replace("http:", "https:")}
+          target="_blank"
+          rel="noreferrer"
+        >
           {license}
         </a>
       ) : (
         license
       )}
     </small>
-  )
+  );
 }
 
 const frames = {
-  project: ['Hanketiedot', FileText],
-  person: ['Henkilöprofiili', UserRound],
-  gallery: ['Kuvagalleria', Images],
-  comparison: ['Hankevertailu', GitCompareArrows],
-  feed: ['Lähdepäivitykset', RefreshCw],
-  help: ['Ohje ja tietolähteet', Info],
-}
+  project: ["Hanketiedot", FileText],
+  person: ["Henkilöprofiili", UserRound],
+  agency: ["Toteuttajaprofiili", Building2],
+  gallery: ["Kuvagalleria", Images],
+  comparison: ["Hankevertailu", GitCompareArrows],
+  feed: ["Lähdepäivitykset", RefreshCw],
+  help: ["Ohje ja tietolähteet", Info],
+};
 export function WindowFrame({ type, name, close, back, children }) {
   const ref = useRef(null),
-    drag = useRef(null)
-  const [max, setMax] = useState(false)
-  const [title, Icon] = frames[type]
+    drag = useRef(null);
+  const [max, setMax] = useState(false);
+  const [title, Icon] = frames[type];
   useLayoutEffect(() => {
-    const dialog = ref.current
-    dialog.showModal()
+    const dialog = ref.current;
+    dialog.showModal();
     const reset = () => {
-      dialog.style.left = ''
-      dialog.style.top = ''
-      dialog.style.margin = ''
-    }
-    window.addEventListener('resize', reset)
+      dialog.style.left = "";
+      dialog.style.top = "";
+      dialog.style.margin = "";
+    };
+    window.addEventListener("resize", reset);
     return () => {
-      window.removeEventListener('resize', reset)
-      dialog.close()
-    }
-  }, [])
+      window.removeEventListener("resize", reset);
+      dialog.close();
+    };
+  }, []);
   function start(e) {
-    if (max || e.target.closest('button') || e.button !== 0) return
-    const { left, top } = ref.current.getBoundingClientRect()
-    drag.current = { dx: e.clientX - left, dy: e.clientY - top }
-    e.currentTarget.setPointerCapture(e.pointerId)
+    if (max || e.target.closest("button") || e.button !== 0) return;
+    const { left, top } = ref.current.getBoundingClientRect();
+    drag.current = { dx: e.clientX - left, dy: e.clientY - top };
+    e.currentTarget.setPointerCapture(e.pointerId);
   }
   function move(e) {
-    if (!drag.current) return
-    const el = ref.current
-    const x = Math.max(0, Math.min(innerWidth - el.offsetWidth, e.clientX - drag.current.dx))
-    const y = Math.max(0, Math.min(innerHeight - el.offsetHeight, e.clientY - drag.current.dy))
-    Object.assign(el.style, { left: x + 'px', top: y + 'px', margin: '0' })
+    if (!drag.current) return;
+    const el = ref.current;
+    const x = Math.max(
+      0,
+      Math.min(innerWidth - el.offsetWidth, e.clientX - drag.current.dx),
+    );
+    const y = Math.max(
+      0,
+      Math.min(innerHeight - el.offsetHeight, e.clientY - drag.current.dy),
+    );
+    Object.assign(el.style, { left: x + "px", top: y + "px", margin: "0" });
   }
   return (
     <dialog
       ref={ref}
       aria-label={title}
-      className={'window ' + type + (max ? ' maximized' : '')}
+      className={"window " + type + (max ? " maximized" : "")}
       onCancel={(e) => {
-        e.preventDefault()
-        close()
+        e.preventDefault();
+        close();
       }}
       onClick={(e) => {
-        if (e.target === ref.current) close()
+        if (e.target === ref.current) close();
       }}
     >
       <div className="window-body">
@@ -158,7 +179,7 @@ export function WindowFrame({ type, name, close, back, children }) {
           onPointerMove={move}
           onLostPointerCapture={() => (drag.current = null)}
           onDoubleClick={(e) => {
-            if (!e.target.closest('button')) setMax(!max)
+            if (!e.target.closest("button")) setMax(!max);
           }}
         >
           {back && (
@@ -169,9 +190,12 @@ export function WindowFrame({ type, name, close, back, children }) {
           <Icon />
           <b>
             {title}
-            {name && '   /   ' + name}
+            {name && "   /   " + name}
           </b>
-          <button title={max ? 'Palauta' : 'Suurenna ikkuna'} onClick={() => setMax(!max)}>
+          <button
+            title={max ? "Palauta" : "Suurenna ikkuna"}
+            onClick={() => setMax(!max)}
+          >
             {max ? <Minimize2 /> : <Square />}
           </button>
           <button className="close" title="Sulje (Esc)" onClick={close}>
@@ -181,45 +205,55 @@ export function WindowFrame({ type, name, close, back, children }) {
         {children}
       </div>
     </dialog>
-  )
+  );
 }
 
 function Photos({ p, index, setIndex, full, open }) {
-  const photos = [p.photo, ...(gallery[p.id] || [])]
+  const photos = [p.photo, ...(gallery[p.id] || [])];
   const id = photos[index],
-    label = (index === 0 ? p.caption : captions[id]) || p.name
-  const [zoom, setZoom] = useState(false)
-  const mult = photos.length > 1
+    label = (index === 0 ? p.caption : captions[id]) || p.name;
+  const [zoom, setZoom] = useState(false);
+  const mult = photos.length > 1;
   const next = (step) => {
-    setIndex((index + step + photos.length) % photos.length)
-    setZoom(false)
-  }
+    setIndex((index + step + photos.length) % photos.length);
+    setZoom(false);
+  };
   useEffect(() => {
     function key(e) {
-      if (!full || !mult) return
-      if (e.key === 'ArrowLeft') next(-1)
-      if (e.key === 'ArrowRight') next(1)
+      if (!full || !mult) return;
+      if (e.key === "ArrowLeft") next(-1);
+      if (e.key === "ArrowRight") next(1);
     }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  })
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
   return (
-    <div className={'photos' + (full ? ' viewer' : '')}>
+    <div className={"photos" + (full ? " viewer" : "")}>
       <div className="photoframe">
         <button
-          className={'big-photo' + (zoom ? ' zoomed' : '')}
-          onClick={() => (full ? setZoom(!zoom) : open({ type: 'gallery', id: p.id, index }))}
-          title={full ? 'Muuta suurennusta' : 'Avaa kuvagalleria'}
+          className={"big-photo" + (zoom ? " zoomed" : "")}
+          onClick={() =>
+            full ? setZoom(!zoom) : open({ type: "gallery", id: p.id, index })
+          }
+          title={full ? "Muuta suurennusta" : "Avaa kuvagalleria"}
         >
           <img alt={label} src={image(id)} />
           <span>{full ? zoom ? <ZoomOut /> : <ZoomIn /> : <Maximize2 />}</span>
         </button>
         {mult && (
           <>
-            <button className="previous" title="Edellinen kuva" onClick={() => next(-1)}>
+            <button
+              className="previous"
+              title="Edellinen kuva"
+              onClick={() => next(-1)}
+            >
               <ChevronLeft />
             </button>
-            <button className="next" title="Seuraava kuva" onClick={() => next(1)}>
+            <button
+              className="next"
+              title="Seuraava kuva"
+              onClick={() => next(1)}
+            >
               <ChevronRight />
             </button>
             <small>
@@ -233,11 +267,11 @@ function Photos({ p, index, setIndex, full, open }) {
           {photos.map((key, i) => (
             <button
               key={key}
-              title={'Kuva ' + (i + 1)}
+              title={"Kuva " + (i + 1)}
               aria-pressed={i === index}
               onClick={() => {
-                setIndex(i)
-                setZoom(false)
+                setIndex(i);
+                setZoom(false);
               }}
             >
               <img src={image(key)} alt="" />
@@ -250,40 +284,50 @@ function Photos({ p, index, setIndex, full, open }) {
         <Credit id={id} />
       </div>
     </div>
-  )
+  );
 }
 function Gallery({ p, index, open }) {
-  const [pos, set] = useState(index)
-  return <Photos p={p} index={pos} setIndex={set} full open={open} />
+  const [pos, set] = useState(index);
+  return <Photos p={p} index={pos} setIndex={set} full open={open} />;
 }
 function CopyCoords({ point }) {
-  const [copied, set] = useState(false)
+  const [copied, set] = useState(false);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(point.join(', '))
-      set(true)
-      setTimeout(() => set(false), 1800)
+      await navigator.clipboard.writeText(point.join(", "));
+      set(true);
+      setTimeout(() => set(false), 1800);
     } catch {
-      window.prompt('Kopioi koordinaatit', point.join(', '))
+      window.prompt("Kopioi koordinaatit", point.join(", "));
     }
   }
   return (
     <button className="coords" title="Kopioi koordinaatit" onClick={copy}>
       {coords(point)} {copied ? <Check /> : <Copy />}
     </button>
-  )
+  );
 }
 function Project({ p, model }) {
-  const { open, details, all, locate, feed, saved, toggle, compare, addToComparison } = model
-  const [index, set] = useState(0)
+  const {
+    open,
+    details,
+    all,
+    locate,
+    feed,
+    saved,
+    toggle,
+    compare,
+    addToComparison,
+  } = model;
+  const [index, set] = useState(0);
   const Icon = icons[p.category],
-    entry = feed.items[p.id]
+    entry = feed.items[p.id];
   const nearest = all
     .filter((a) => a.id !== p.id)
     .sort((a, b) => distance(a.point, p.point) - distance(b.point, p.point))
-    .slice(0, 3)
+    .slice(0, 3);
   const included = compare.includes(p.id),
-    maxed = !included && compare.length >= 3
+    maxed = !included && compare.length >= 3;
   return (
     <>
       <div className="win-scroll">
@@ -307,12 +351,16 @@ function Project({ p, model }) {
               disabled={maxed}
               aria-pressed={included}
               onClick={() => {
-                if (!included) addToComparison(p.id)
-                open({ type: 'comparison' })
+                if (!included) addToComparison(p.id);
+                open({ type: "comparison" });
               }}
             >
               <GitCompareArrows />
-              {included ? 'Avaa vertailu' : maxed ? 'Vertailu täynnä' : 'Vertaa'}
+              {included
+                ? "Avaa vertailu"
+                : maxed
+                  ? "Vertailu täynnä"
+                  : "Vertaa"}
             </button>
             <button className="control primary" onClick={() => locate(p)}>
               <Crosshair />
@@ -325,10 +373,17 @@ function Project({ p, model }) {
             <Photos p={p} index={index} setIndex={set} open={open} />
             <h3>Avainhenkilöt</h3>
             {!Object.keys(p.links).length && (
-              <p>Henkilöiden rooleja ei ole vahvistettu lähteistä. Toteuttajana toimii {p.agency}.</p>
+              <p>
+                Henkilöiden rooleja ei ole vahvistettu lähteistä. Toteuttajana
+                toimii {p.agency}.
+              </p>
             )}
             {Object.entries(p.links).map(([id, role]) => (
-              <button className="assoc" key={id} onClick={() => open({ type: 'person', id })}>
+              <button
+                className="assoc"
+                key={id}
+                onClick={() => open({ type: "person", id })}
+              >
                 <Portrait id={id} />
                 <span>
                   <b>{people[id][0]}</b>
@@ -343,20 +398,34 @@ function Project({ p, model }) {
             <h3>Tekniset tiedot</h3>
             <dl>
               {[
-                ['Laajuus', p.metric],
+                ["Laajuus", p.metric],
                 ...specifications(p),
-                ['Toteuttaja / omistaja', p.agency],
-                ['Kustannusarvio', p.cost],
+                ["Toteuttaja / omistaja", p.agency],
+                ["Kustannusarvio", p.cost],
                 [
-                  'Tilan lähde',
-                  entry?.phase !== undefined ? 'Wikipedia · tietolaatikko' : 'Hankekooste ' + reviewed,
+                  "Tilan lähde",
+                  entry?.phase !== undefined
+                    ? "Wikipedia · tietolaatikko"
+                    : "Hankekooste " + reviewed,
                 ],
               ].map(
                 ([k, v]) =>
                   v && (
                     <div key={k}>
                       <dt>{k}</dt>
-                      <dd>{v}</dd>
+                      <dd>
+                        {k === "Toteuttaja / omistaja" ? (
+                          <button
+                            className="agency-link"
+                            onClick={() => open({ type: "agency", id: v })}
+                          >
+                            {v}
+                            <ChevronRight />
+                          </button>
+                        ) : (
+                          v
+                        )}
+                      </dd>
                     </div>
                   ),
               )}
@@ -366,7 +435,9 @@ function Project({ p, model }) {
               <CopyCoords point={p.point} />
             </div>
             <Locator project={p} />
-            {p.route && <small>Katkoviiva näyttää reitin likimääräisesti.</small>}
+            {p.route && (
+              <small>Karttaviiva kuvaa reitin suuntaa antavasti.</small>
+            )}
             <details>
               <summary>Lähimmät hankkeet</summary>
               {nearest.map((o) => (
@@ -383,25 +454,37 @@ function Project({ p, model }) {
         <span>Lähteet</span>
         {p.official && <External href={p.official}>Virallinen sivu</External>}
         <External href={wiki(p.title)}>Wikipedia</External>
-        {entry && <External href={diff(entry)}>Muokkaus {format(entry.timestamp)}</External>}
-        <button className="right" onClick={() => window.print()} title="Tulosta hanketiedot">
+        {entry && (
+          <External href={diff(entry)}>
+            Muokkaus {format(entry.timestamp)}
+          </External>
+        )}
+        <button
+          className="right"
+          onClick={() => window.print()}
+          title="Tulosta hanketiedot"
+        >
           <Printer />
         </button>
       </div>
     </>
-  )
+  );
 }
 function Person({ id, model }) {
-  const { all, details, byPerson, open } = model
+  const { all, details, byPerson, open } = model;
   const [name, role, title] = people[id],
-    [bio, ...milestones] = histories[id]
-  const [segment, set] = useState('Hankkeet'),
-    [q, search] = useState('')
-  const related = all.filter((p) => p.links[id])
-  const colleagues = Object.keys(people).filter((k) => k !== id && related.some((p) => p.links[k]))
+    [bio, ...milestones] = histories[id];
+  const [segment, set] = useState("Hankkeet"),
+    [q, search] = useState("");
+  const related = all.filter((p) => p.links[id]);
+  const colleagues = Object.keys(people).filter(
+    (k) => k !== id && related.some((p) => p.links[k]),
+  );
   const filtered = related.filter((p) =>
-    (p.name + ' ' + p.location + ' ' + p.links[id]).toLowerCase().includes(q.toLowerCase()),
-  )
+    (p.name + " " + p.location + " " + p.links[id])
+      .toLowerCase()
+      .includes(q.toLowerCase()),
+  );
   return (
     <>
       <div className="win-scroll person-body">
@@ -420,13 +503,13 @@ function Person({ id, model }) {
           </div>
         </div>
         <div className="tabstrip">
-          {['Hankkeet', 'Urapolku', 'Yhteiset hankkeet'].map((s) => (
+          {["Hankkeet", "Urapolku", "Yhteiset hankkeet"].map((s) => (
             <button key={s} aria-pressed={s === segment} onClick={() => set(s)}>
               {s}
             </button>
           ))}
         </div>
-        {segment === 'Hankkeet' && (
+        {segment === "Hankkeet" && (
           <>
             {related.length > 3 && (
               <label className="search">
@@ -451,7 +534,7 @@ function Person({ id, model }) {
             ))}
           </>
         )}
-        {segment === 'Urapolku' && (
+        {segment === "Urapolku" && (
           <ol className="timeline">
             {milestones.map(([year, event]) => (
               <li key={year}>
@@ -461,13 +544,18 @@ function Person({ id, model }) {
             ))}
           </ol>
         )}
-        {segment === 'Yhteiset hankkeet' && (
+        {segment === "Yhteiset hankkeet" && (
           <>
-            <p>Samat hankkeet voivat yhdistää henkilöitä eri vuosilta ja eri tehtävistä.</p>
-            {!colleagues.length && <p>Muita henkilöitä ei ole kirjattu näihin hankkeisiin.</p>}
+            <p>
+              Samat hankkeet voivat yhdistää henkilöitä eri vuosilta ja eri
+              tehtävistä.
+            </p>
+            {!colleagues.length && (
+              <p>Muita henkilöitä ei ole kirjattu näihin hankkeisiin.</p>
+            )}
             {colleagues.map((k) => (
               <div key={k} className="connection">
-                <button onClick={() => open({ type: 'person', id: k })}>
+                <button onClick={() => open({ type: "person", id: k })}>
                   <Portrait id={k} />
                   {people[k][0]}
                 </button>
@@ -486,7 +574,7 @@ function Person({ id, model }) {
         )}
       </div>
       <div className="win-foot">
-        {title.startsWith('https:') ? (
+        {title.startsWith("https:") ? (
           <External href={title}>Lähde · The Economic Times</External>
         ) : (
           <External href={wiki(title)}>Henkilöhistoria Wikipediassa</External>
@@ -494,12 +582,65 @@ function Person({ id, model }) {
         <small>Tehtävät hankkeiden ajalta</small>
       </div>
     </>
-  )
+  );
+}
+
+function Agency({ id, model }) {
+  const related = model.all.filter((p) => p.agency === id);
+  return (
+    <div className="win-scroll agency-body">
+      <div className="profile agency-profile">
+        <div className="agency-symbol">
+          <Building2 />
+        </div>
+        <div>
+          <h1>{id}</h1>
+          <div className="job">
+            Hanketietojen ilmoitettu toteuttaja tai omistaja
+          </div>
+          <p>
+            Hankekohtainen merkintä perustuu koosteessa ilmoitettuun
+            toteuttajaan. Rooli ja vastuut voivat vaihdella hankkeen
+            vaiheittain.
+          </p>
+          <button
+            className="control primary"
+            onClick={() => model.showGroup(related, id)}
+          >
+            <MapPin />
+            Näytä kartalla ({related.length})
+          </button>
+        </div>
+      </div>
+      <h3 className="agency-heading">Yhteydessä olevat hankkeet</h3>
+      {!related.length && <p>Hankkeita ei ole kirjattu.</p>}
+      {related.map((p) => (
+        <button className="assoc" key={p.id} onClick={() => model.details(p)}>
+          <img className="thumb" src={image(p.photo)} alt="" />
+          <span>
+            <b>{p.name}</b>
+            <small>
+              {p.location} · {categories[p.category]}
+            </small>
+          </span>
+          <ChevronRight />
+        </button>
+      ))}
+    </div>
+  );
 }
 function Comparison({ model }) {
-  const { compare, all, addToComparison, details, close, exportCsv, showGroup } = model
-  const items = compare.map((id) => all.find((p) => p.id === id))
-  const [selection, set] = useState('')
+  const {
+    compare,
+    all,
+    addToComparison,
+    details,
+    close,
+    exportCsv,
+    showGroup,
+  } = model;
+  const items = compare.map((id) => all.find((p) => p.id === id));
+  const [selection, set] = useState("");
   return (
     <>
       <div className="win-scroll comparison-body">
@@ -509,8 +650,9 @@ function Comparison({ model }) {
             <select
               value={selection}
               onChange={(e) => {
-                if (e.target.value !== '') addToComparison(Number(e.target.value))
-                set('')
+                if (e.target.value !== "")
+                  addToComparison(Number(e.target.value));
+                set("");
               }}
               disabled={items.length >= 3}
             >
@@ -551,12 +693,12 @@ function Comparison({ model }) {
             </thead>
             <tbody>
               {[
-                ['Tila', (p) => <Phase p={p} />],
-                ['Alue', (p) => p.location],
-                ['Tyyppi', (p) => categories[p.category]],
-                ['Laajuus', (p) => p.metric],
+                ["Tila", (p) => <Phase p={p} />],
+                ["Alue", (p) => p.location],
+                ["Tyyppi", (p) => categories[p.category]],
+                ["Laajuus", (p) => p.metric],
                 [
-                  'Tekniset tiedot',
+                  "Tekniset tiedot",
                   (p) =>
                     specifications(p).map(([field, value]) => (
                       <div key={field}>
@@ -565,16 +707,16 @@ function Comparison({ model }) {
                       </div>
                     )),
                 ],
-                ['Kustannusarvio', (p) => p.cost || 'Ei tiedossa'],
-                ['Toteuttaja', (p) => p.agency],
+                ["Kustannusarvio", (p) => p.cost || "Ei tiedossa"],
+                ["Toteuttaja", (p) => p.agency],
                 [
-                  'Avainhenkilöt',
+                  "Avainhenkilöt",
                   (p) =>
                     Object.keys(p.links)
                       .map((id) => people[id][0])
-                      .join(', ') || 'Ei tiedossa',
+                      .join(", ") || "Ei tiedossa",
                 ],
-                ['Kuvaus', (p) => p.summary],
+                ["Kuvaus", (p) => p.summary],
               ].map(([key, get]) => (
                 <tr key={key}>
                   <th>{key}</th>
@@ -586,9 +728,14 @@ function Comparison({ model }) {
             </tbody>
           </table>
         ) : (
-          <p>Valitse enintään kolme hanketta luettelosta tai hanketietojen Vertaa-painikkeella.</p>
+          <p>
+            Valitse enintään kolme hanketta luettelosta tai hanketietojen
+            Vertaa-painikkeella.
+          </p>
         )}
-        <small>Kustannusarviot voivat kattaa eri vaiheita ja eri vuosien hintoja.</small>
+        <small>
+          Kustannusarviot voivat kattaa eri vaiheita ja eri vuosien hintoja.
+        </small>
       </div>
       <div className="win-foot">
         <button disabled={!items.length} onClick={() => showGroup(items)}>
@@ -603,7 +750,7 @@ function Comparison({ model }) {
         </button>
       </div>
     </>
-  )
+  );
 }
 function Feed({ model: { feed, all, details } }) {
   return (
@@ -611,69 +758,79 @@ function Feed({ model: { feed, all, details } }) {
       <div className="sync">
         <div>
           <b>
-            {feed.state === 'offline'
-              ? 'Verkkohaku epäonnistui'
-              : feed.state === 'loading'
-                ? 'Haetaan lähteitä…'
-                : feed.count + ' / ' + all.length + ' artikkelia haettu'}
+            {feed.state === "offline"
+              ? "Verkkohaku epäonnistui"
+              : feed.state === "loading"
+                ? "Haetaan lähteitä…"
+                : feed.count + " / " + all.length + " artikkelia haettu"}
           </b>
           <small>
-            {feed.checked ? 'Edellinen haku ' + format(feed.checked) : 'Hankekooste ' + reviewed}
+            {feed.checked
+              ? "Edellinen haku " + format(feed.checked)
+              : "Hankekooste " + reviewed}
           </small>
         </div>
-        <button className="control" onClick={feed.sync} disabled={feed.state === 'loading'}>
+        <button
+          className="control"
+          onClick={feed.sync}
+          disabled={feed.state === "loading"}
+        >
           <RefreshCw />
           Päivitä
         </button>
       </div>
       <p>
-        Wikipedia tarkistetaan viiden minuutin välein. Artikkelin muokkaus voi koskea myös muuta kuin
-        hankkeen etenemistä. Tunnistettuja tilakenttiä on{' '}
+        Wikipedia tarkistetaan viiden minuutin välein. Artikkelin muokkaus voi
+        koskea myös muuta kuin hankkeen etenemistä. Tunnistettuja tilakenttiä on{" "}
         {Object.values(feed.items).filter((e) => e.phase !== undefined).length}.
       </p>
       {all
         .filter((p) => feed.items[p.id])
-        .sort((a, b) => feed.items[b.id].timestamp.localeCompare(feed.items[a.id].timestamp))
+        .sort((a, b) =>
+          feed.items[b.id].timestamp.localeCompare(feed.items[a.id].timestamp),
+        )
         .map((p) => {
-          const e = feed.items[p.id]
+          const e = feed.items[p.id];
           return (
             <div className="change" key={p.id}>
               <button onClick={() => details(p)}>
                 <b>{p.name}</b>
                 <small>
-                  {format(e.timestamp)} {e.phase !== undefined && ' · ' + phases[e.phase]}
+                  {format(e.timestamp)}{" "}
+                  {e.phase !== undefined && " · " + phases[e.phase]}
                 </small>
               </button>
               <External href={diff(e)}>Muutos</External>
             </div>
-          )
+          );
         })}
     </div>
-  )
+  );
 }
 function Help() {
   return (
     <div className="win-scroll info-body">
       <h2>Bharat Tracker</h2>
       <p>
-        Hankkeita, joita on edistetty tai avattu Intiassa BJP:n johtamien hallitusten aikana vuodesta
-        2014 lähtien. Mukana on myös aiemmin käynnistyneitä hankkeita sekä osavaltioiden ja yritysten
-        investointeja.
+        Hankkeita, joita on edistetty tai avattu Intiassa BJP:n johtamien
+        hallitusten aikana vuodesta 2014 lähtien. Mukana on myös aiemmin
+        käynnistyneitä hankkeita sekä osavaltioiden ja yritysten investointeja.
       </p>
       <h3>Käyttö</h3>
       <p>
-        Valitse hanke kartalta tai luettelosta. Voit siirtää ikkunaa otsikkopalkista ja suurentaa sen
-        kaksoisnapsauttamalla. Henkilön nimeä painamalla avaat urapolun ja hankeyhteydet.
+        Valitse hanke kartalta tai luettelosta. Voit siirtää ikkunaa
+        otsikkopalkista ja suurentaa sen kaksoisnapsauttamalla. Henkilön nimeä
+        painamalla avaat urapolun ja hankeyhteydet.
       </p>
       <dl>
         {[
-          ['Ctrl + K', 'Hae'],
-          ['1 / 2 / 3', 'Kartta / hanketaulukko / henkilöt'],
-          ['Home', 'Näytä koko Intia'],
-          ['+ / −', 'Muuta mittakaavaa'],
-          ['M', 'Mittaa linnuntietä pisteiden välillä'],
-          ['V', 'Avaa vertailu'],
-          ['Esc', 'Sulje ylin ikkuna tai lopeta mittaus'],
+          ["Ctrl + K", "Hae"],
+          ["1 / 2 / 3", "Kartta / hanketaulukko / henkilöt"],
+          ["Home", "Näytä koko Intia"],
+          ["+ / −", "Muuta mittakaavaa"],
+          ["M", "Mittaa linnuntietä pisteiden välillä"],
+          ["V", "Avaa vertailu"],
+          ["Esc", "Sulje ylin ikkuna tai lopeta mittaus"],
         ].map(([key, val]) => (
           <div key={key}>
             <dt>{key}</dt>
@@ -683,38 +840,49 @@ function Help() {
       </dl>
       <h3>Aineisto</h3>
       <p>
-        Kooste {reviewed}. Tarkemmat lähteet löytyvät hankkeiden ja henkilöiden ikkunoista. Kustannukset
-        ovat eri vuosien arvioita Intian rupioina. Rajatuissa hankkeissa tila koskee mainittua vaihetta.
-        Wikipedia-haussa tunnistettu tilakenttä korvaa koosteessa olevan tilan vain erikseen valituissa
-        kohteissa.
+        Kooste {reviewed}. Tarkemmat lähteet löytyvät hankkeiden ja henkilöiden
+        ikkunoista. Kustannukset ovat eri vuosien arvioita Intian rupioina.
+        Rajatuissa hankkeissa tila koskee mainittua vaihetta. Wikipedia-haussa
+        tunnistettu tilakenttä korvaa koosteessa olevan tilan vain erikseen
+        valituissa kohteissa.
       </p>
       <p>
-        Reittiviivat, maantiet ja karttapisteet ovat suuntaa antavia. Läheiset merkit väistävät toisiaan
-        kartalla. Sijaintikartta näyttää hankkeen oman viitepisteen. Luonnonmaantieteellinen kartta
-        noudattaa Natural Earthin rajauksia. Valokuvat on pienennetty Wikimedia Commonsista.
+        Reittiviivat, maantiet ja karttapisteet ovat suuntaa antavia. Läheiset
+        merkit väistävät toisiaan kartalla. Sijaintikartta näyttää hankkeen oman
+        viitepisteen. Luonnonmaantieteellinen kartta noudattaa Natural Earthin
+        rajauksia. Valokuvat on pienennetty Wikimedia Commonsista.
       </p>
-      <External href="https://www.naturalearthdata.com/">Natural Earth</External>
-      <External href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</External>
+      <External href="https://www.naturalearthdata.com/">
+        Natural Earth
+      </External>
+      <External href="https://www.openstreetmap.org/copyright">
+        © OpenStreetMap contributors
+      </External>
       <External href="https://leafletjs.com/">Leaflet</External>
     </div>
-  )
+  );
 }
 export function Window({ panel, model, back }) {
-  const { type, id } = panel
-  const p = model.all.find((item) => item.id === id)
+  const { type, id } = panel;
+  const p = model.all.find((item) => item.id === id);
   return (
     <WindowFrame
       type={type}
       back={back}
-      name={type === 'person' ? people[id][0] : p?.name}
+      name={
+        type === "person" ? people[id][0] : type === "agency" ? id : p?.name
+      }
       close={model.close}
     >
-      {type === 'project' && <Project p={p} model={model} />}
-      {type === 'person' && <Person id={id} model={model} />}
-      {type === 'gallery' && <Gallery p={p} index={panel.index} open={model.open} />}
-      {type === 'comparison' && <Comparison model={model} />}
-      {type === 'feed' && <Feed model={model} />}
-      {type === 'help' && <Help />}
+      {type === "project" && <Project p={p} model={model} />}
+      {type === "person" && <Person id={id} model={model} />}
+      {type === "agency" && <Agency id={id} model={model} />}
+      {type === "gallery" && (
+        <Gallery p={p} index={panel.index} open={model.open} />
+      )}
+      {type === "comparison" && <Comparison model={model} />}
+      {type === "feed" && <Feed model={model} />}
+      {type === "help" && <Help />}
     </WindowFrame>
-  )
+  );
 }

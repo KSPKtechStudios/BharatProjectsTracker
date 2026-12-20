@@ -1,16 +1,16 @@
 # Bharat Tracker
 
-Suomenkielinen työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.1 on 60 hanketta seitsemässä kategoriassa sekä 24 henkilöprofiilia. Seurannassa on keskushallinnon, osavaltioiden ja muiden toteuttajien hankkeita, joita on edistetty tai avattu BJP:n johtamien hallitusten aikana vuodesta 2014 lähtien. Osa hankkeista käynnistyi aiemmin.
+Suomenkielinen työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.2 on 105 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset toteuttajaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
 
-- Valitse hanke kartalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
+- Valitse hanke kartalta, reittiviivalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
 - Kuvasta aukeaa suurennettava galleria. Henkilön nimeä painamalla löydät urapolun, hankekohtaiset roolit ja yhteiset hankkeet muiden henkilöiden kanssa. Voit rajata kartan henkilön hankkeisiin.
-- Vaihda karttaan, hanketaulukkoon ja henkilöihin numeroilla 1, 2 ja 3. Ctrl + K siirtää kohdistuksen hakuun. Hae esimerkiksi osavaltion tai henkilön nimellä.
+- Vaihda karttaan, hanketaulukkoon, henkilöihin ja toteuttajaprofiileihin yläreunan välilehdistä. Ctrl + K siirtää kohdistuksen hakuun. Hae esimerkiksi osavaltion, henkilön, viraston tai yrityksen nimellä.
 - Avaa vertailu V-näppäimellä tai valitse Vertaa hanketiedoissa. Valitse enintään kolme hanketta. Voit näyttää tulokset kartalla tai viedä ne CSV-tiedostoon.
-- Karttatasot-valikosta valitset katukartan, maaston ja aineistot. M käynnistää etäisyysmittauksen. Merkitse pisteet napsauttamalla ja lopeta mittaus Esc-näppäimellä. Matkat ovat linnuntietä. Home palauttaa koko Intian näkymän.
+- Karttatasot-valikosta valitset katukartan, maaston ja aineistot. Kartan ohjaimella siirryt koko maailmaan tai koko Intiaan. Intian ulkoraja erottuu maailmankartalla. Reittiselitteestä näytät ja piilotat rautatie- ja tiehankkeita erikseen. M käynnistää etäisyysmittauksen. Home palauttaa koko Intian näkymän.
 - Kirjanmerkit ja viimeisin onnistunut lähdehaku tallentuvat paikallisesti. Työpöytäsovelluksen ja verkkoversion tallennukset ovat erilliset.
-- Kartan viivat kuvaavat reittejä likimääräisesti. Pitkän reitin merkki kuvaa yhtä pistettä reitillä. Läheiset merkit siirtyvät sivuun ja tarkentuvat lähennettäessä.
+- Kartan väyläviivat ovat suuntaa antavia, ja kuvat voivat olla kuvituskuvia. Läheiset hankemerkit siirtyvät sivuun toisistaan.
 
 ## Kehitys
 
