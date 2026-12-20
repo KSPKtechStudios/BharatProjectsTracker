@@ -1,3 +1,4 @@
+import { installZoom, viewHistory } from "./navigation";
 import { useSatellite } from "./TimeLayers";
 import { Console } from "./Engineering";
 import React, { useEffect, useRef, useState } from "react";
@@ -5,6 +6,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
+  ArrowLeft,
+  ArrowRight,
   TrainFront,
   Plane,
   Anchor,
@@ -26,7 +29,7 @@ import rivers from "./map/water.json";
 import lakes from "./map/lakes.json";
 import { image } from "./photos";
 import relief from "./map/relief.webp";
-import roads from "./map/roads.json";
+import { networks, mountNetworks } from "./networks";
 import { categories, colors, phases } from "./projects";
 import { translate as t } from "./i18n";
 
@@ -121,7 +124,7 @@ function basemap(map, initialLanguage = "fi") {
     pane.style.zIndex = level;
     pane.style.pointerEvents = "none";
   }
-  const renderer = L.canvas({ pane: "geography" });
+  const renderer = L.canvas({ pane: "geography", padding: 0.3 });
   L.imageOverlay(relief, bounds, {
     pane: "hillshade",
     className: "relief",
@@ -144,7 +147,7 @@ function basemap(map, initialLanguage = "fi") {
   ).addTo(local);
   geo(lakes, { fillColor: "#add7e7", fillOpacity: 1, stroke: false });
   geo(rivers, { color: "#94cce3", weight: 1, opacity: 0.8 });
-  const network = geo(roads, { color: "#d3ae7a", weight: 0.78, opacity: 0.56 });
+
   const borders = geo(states, {
     color: "#a29c8c",
     weight: 1.05,
@@ -152,78 +155,86 @@ function basemap(map, initialLanguage = "fi") {
     opacity: 0.8,
   });
   const names = L.layerGroup().addTo(local);
-  let locale = initialLanguage;
+  let locale, entries, lastZoom;
   function labelMap(next) {
-    if (typeof next === "string") locale = next;
-    names.clearLayers();
+    const requested =
+      typeof next === "string" ? next : locale || initialLanguage;
+
     const z = map.getZoom();
+    if (locale === requested && lastZoom === z) return;
+    lastZoom = z;
     india.setStyle({ opacity: z > 8 ? 0 : 0.88, weight: z < 3 ? 1.4 : 2.1 });
+    if (locale !== requested) {
+      names.clearLayers();
+      locale = requested;
+      const regionNames =
+        locale === "fi"
+          ? regions
+          : new Intl.DisplayNames(locale, { type: "region" });
+      const translatedWorld = countries.flatMap(
+        ({ properties: { code, x, y, rank } }) =>
+          /^[A-Z]{2}$/.test(code) &&
+          !["IN", "PK", "NP", "CN", "BT", "BD", "MM", "LK"].includes(code)
+            ? [
+                [
+                  y,
+                  x,
+                  regionNames.of(code).toUpperCase(),
+                  "small",
+                  Math.max(1.6, 6 - Math.log2(Math.max(1, rank)) / 2),
+                ],
+              ]
+            : [],
+      );
+      entries = [...labels, ...translatedWorld].map(
+        ([lat, lon, sourceName, cls, min = 0]) => {
+          const code = {
+            INTIA: "IN",
+            PAKISTAN: "PK",
+            NEPAL: "NP",
+            KIINA: "CN",
+            BHUTAN: "BT",
+            BANGLADESH: "BD",
+            MYANMAR: "MM",
+            "SRI LANKA": "LK",
+          }[sourceName];
+          const name = code
+            ? regionNames.of(code).toLocaleUpperCase(locale)
+            : t(sourceName, locale);
+          const marker = L.marker([lat, lon], {
+            interactive: false,
+            keyboard: false,
+            zIndexOffset: -5000,
+            icon: L.divIcon({
+              className: "map-label " + cls,
+              iconSize: [0, 0],
+              html: "<span>" + name + "</span>",
+            }),
+          });
+          return { marker, cls, min, half: name.length * 3.9 + 5 };
+        },
+      );
+    }
     const used = [];
-    const regionNames =
-      locale === "fi"
-        ? regions
-        : new Intl.DisplayNames(locale, { type: "region" });
-    const translatedWorld = countries.flatMap(
-      ({ properties: { code, x, y, rank } }) =>
-        /^[A-Z]{2}$/.test(code) &&
-        !["IN", "PK", "NP", "CN", "BT", "BD", "MM", "LK"].includes(code)
-          ? [
-              [
-                y,
-                x,
-                regionNames.of(code).toUpperCase(),
-                "small",
-                Math.max(1.6, 6 - Math.log2(Math.max(1, rank)) / 2),
-              ],
-            ]
-          : [],
-    );
-    for (const [lat, lon, sourceName, cls, min = 0] of [
-      ...labels,
-      ...translatedWorld,
-    ]) {
-      const code = {
-        INTIA: "IN",
-        PAKISTAN: "PK",
-        NEPAL: "NP",
-        KIINA: "CN",
-        BHUTAN: "BT",
-        BANGLADESH: "BD",
-        MYANMAR: "MM",
-        "SRI LANKA": "LK",
-      }[sourceName];
-      const name = code
-        ? regionNames.of(code).toLocaleUpperCase(locale)
-        : t(sourceName, locale);
-      if (z < 3.6 && min === 0) continue;
-      if (
-        map.getZoom() < min ||
-        (map.getZoom() > 6.2 &&
-          !cls.includes("city") &&
-          !cls.includes("capital"))
-      )
-        continue;
-      const { x, y } = map.project([lat, lon]);
-      const half = name.length * 3.9 + 5;
-      if (
-        min &&
-        cls === "small" &&
-        used.some(
-          ([px, py, w]) => Math.abs(x - px) < half + w && Math.abs(y - py) < 20,
+    for (const { marker, cls, min, half } of entries) {
+      let show =
+        z >= (min || 3.6) &&
+        (z <= 6.2 || cls.includes("city") || cls.includes("capital"));
+      if (show) {
+        const { x, y } = map.project(marker.getLatLng());
+        if (
+          min &&
+          cls === "small" &&
+          used.some(
+            ([px, py, w]) =>
+              Math.abs(x - px) < half + w && Math.abs(y - py) < 20,
+          )
         )
-      )
-        continue;
-      used.push([x, y, half]);
-      L.marker([lat, lon], {
-        interactive: false,
-        keyboard: false,
-        zIndexOffset: -5000,
-        icon: L.divIcon({
-          className: "map-label " + cls,
-          iconSize: [0, 0],
-          html: "<span>" + name + "</span>",
-        }),
-      }).addTo(names);
+          show = false;
+        else used.push([x, y, half]);
+      }
+      if (show && !names.hasLayer(marker)) names.addLayer(marker);
+      if (!show && names.hasLayer(marker)) names.removeLayer(marker);
     }
   }
   labelMap();
@@ -237,7 +248,7 @@ function basemap(map, initialLanguage = "fi") {
         '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
     },
   );
-  return { local, streets, borders, names, network, labelMap };
+  return { local, streets, borders, names, labelMap };
 }
 function home(map) {
   map.invalidateSize();
@@ -247,25 +258,44 @@ function home(map) {
   );
   map.setView(
     [21.75, 81.85],
-    Math.max(2.7, Number.isFinite(zoom) ? zoom : 4.7),
+    Math.max(3.6, Number.isFinite(zoom) ? zoom : 4.7),
     { animate: false },
   );
 }
 
+const spiral = Array.from({ length: 220 }, (_, n) => {
+  const radius = Math.sqrt(n + 1) * 6;
+  return L.point(Math.cos(n * 2.4) * radius, Math.sin(n * 2.4) * radius);
+});
+
 function separate(map, projects) {
-  const used = [];
+  // Index the occupied pixels by cell. Each candidate only needs nine cells.
+  const grid = new Map();
   return projects.map((p) => {
     const point = map.latLngToLayerPoint(p.point);
     let loc = point;
-    for (let n = 0; n < 220 && used.some((u) => u.distanceTo(loc) < 24); n++) {
-      const angle = n * 2.4;
-      loc = point.add([
-        Math.cos(angle) * Math.sqrt(n + 1) * 6,
-        Math.sin(angle) * Math.sqrt(n + 1) * 6,
-      ]);
+    for (let n = 0; ; n++) {
+      const col = Math.floor(loc.x / 24),
+        row = Math.floor(loc.y / 24);
+      let taken = false;
+      for (let x = col - 1; x <= col + 1 && !taken; x++)
+        for (let y = row - 1; y <= row + 1 && !taken; y++)
+          taken = grid
+            .get(x * 1e7 + y)
+            ?.some((u) => (u.x - loc.x) ** 2 + (u.y - loc.y) ** 2 < 576);
+      if (!taken || n === spiral.length) {
+        const key = col * 1e7 + row;
+        if (!grid.has(key)) grid.set(key, []);
+        grid.get(key).push(loc);
+        break;
+      }
+      loc = point.add(spiral[n]);
     }
-    used.push(loc);
-    return [p, map.layerPointToLatLng(loc), point.distanceTo(loc) > 5];
+    return [
+      p,
+      loc === point ? p.point : map.layerPointToLatLng(loc),
+      loc !== point,
+    ];
   });
 }
 
@@ -280,9 +310,11 @@ export const km = (meters) =>
   }) + " km";
 export const distance = (a, b) => L.latLng(a).distanceTo(b);
 
+const pins = new Map();
 function pin(p) {
+  if (pins.has(p.category)) return pins.get(p.category);
   const Icon = icons[p.category];
-  return L.divIcon({
+  const icon = L.divIcon({
     className: "project-pin",
     iconSize: [22, 22],
     iconAnchor: [11, 11],
@@ -292,6 +324,8 @@ function pin(p) {
       </span>,
     ),
   });
+  pins.set(p.category, icon);
+  return icon;
 }
 function line(group, p, details, selected = false, language) {
   const rail = p.category === 0;
@@ -347,8 +381,8 @@ function init(node, mini = false) {
     zoomAnimation: false,
     fadeAnimation: false,
     markerZoomAnimation: false,
-    inertia: false,
-    scrollWheelZoom: !mini,
+    inertia: !mini,
+    scrollWheelZoom: false,
     maxBounds: bounds,
     maxBoundsViscosity: 1,
     attributionControl: false,
@@ -418,12 +452,14 @@ export default function IndiaMap({
   const [zoom, setZoom] = useState(0),
     [failure, setFailure] = useState(false),
     [points, setPoints] = useState([]);
+  const [history, setHistory] = useState({ back: false, forward: false });
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (focus) setVisible(true);
   }, [focus]);
   const [expand, setExpand] = useState(true);
   const [satellite, setSatellite] = useSatellite(mapRef);
+  const showPins = zoom >= 3.6;
   const street = !satellite.on && (options.street || (!failure && zoom > 8));
   useEffect(() => {
     const map = init(ref.current);
@@ -442,12 +478,12 @@ export default function IndiaMap({
     base.current.streets.on("tileerror", () => {
       setFailure(true);
       change("street", false);
-      if (map.getZoom() > 8) map.setZoom(8);
     });
     api.current = {
       home: () => home(map),
       world: () => world(map),
-      zoom: (n) => map.setZoom(map.getZoom() + n),
+      zoom: installZoom(map),
+      navigate: viewHistory(map, setHistory),
       fit: (list) => {
         if (list.length)
           map.fitBounds(
@@ -471,19 +507,35 @@ export default function IndiaMap({
       map.remove();
     };
   }, []);
+  const [networkState, setNetworkState] = useState({});
+  const [layerPanel, setLayerPanel] = useState(
+    () => window.innerWidth > 1000 && window.innerHeight > 660,
+  );
+  useEffect(
+    () =>
+      mountNetworks(
+        mapRef.current,
+        options,
+        language,
+        measure,
+        setNetworkState,
+      ),
+    [options.highway, options.railway, options.power, language, measure],
+  );
   useEffect(() => {
     base.current?.labelMap(language);
   }, [language]);
   useEffect(() => {
     const b = base.current,
       m = mapRef.current;
-    for (const name of ["borders", "network", "names"]) {
+    for (const name of ["borders", "names"]) {
       if (options[name]) b.local.addLayer(b[name]);
       else b.local.removeLayer(b[name]);
     }
     m.removeLayer(street ? b.local : b.streets);
     m.addLayer(street ? b.streets : b.local);
-    m.setMaxZoom(failure ? 8 : 18);
+    // Keep the local vector layers usable if the online street tiles fail.
+    m.setMaxZoom(failure ? 15 : 18);
   }, [options, street, failure]);
   useEffect(() => {
     const map = mapRef.current;
@@ -518,7 +570,7 @@ export default function IndiaMap({
     }
   }, [active, focus]);
   useEffect(() => {
-    if (!options.leads || zoom < 3.6) return;
+    if (!options.leads || !showPins) return;
     const group = L.layerGroup().addTo(mapRef.current);
     for (const p of candidates) {
       if (!p.point) continue;
@@ -550,12 +602,11 @@ export default function IndiaMap({
       }
     }
     return () => group.remove();
-  }, [candidates, options.leads, measure, zoom, language, focus, open]);
+  }, [candidates, options.leads, measure, showPins, language, focus, open]);
   useEffect(() => {
     const m = mapRef.current,
       group = L.layerGroup().addTo(m);
-    function draw() {
-      group.clearLayers();
+    function createLayers() {
       marks.current = {};
       routes.current = {};
       if (focus?.circle)
@@ -568,7 +619,7 @@ export default function IndiaMap({
           interactive: false,
         }).addTo(group);
       if (!visible) return;
-      if (m.getZoom() < 3.6) {
+      if (!showPins) {
         if (items.length && !measure) {
           const badge = L.marker([22, 79], {
             icon: L.divIcon({
@@ -598,11 +649,12 @@ export default function IndiaMap({
             (a, b) => Number(b.id === focus.id) - Number(a.id === focus.id),
           )
         : items;
-      if (options.routes && m.getZoom() <= 10) {
+      const lines = L.layerGroup();
+      if (options.routes) {
         for (const p of [...sorted].reverse()) {
           if (p.route && options[p.category === 0 ? "rail" : "road"]) {
             routes.current[p.id] = line(
-              group,
+              lines,
               p,
               measure ? null : details,
               p.id === focus?.id,
@@ -611,74 +663,97 @@ export default function IndiaMap({
           }
         }
       }
-      for (const [p, position, offset] of separate(m, sorted)) {
-        if (offset) {
-          L.polyline([p.point, position], {
-            interactive: false,
-            color: colors[p.category],
-            weight: 1.45,
-          }).addTo(group);
-          L.circleMarker(p.point, {
-            radius: 2,
-            fillOpacity: 1,
-            weight: 0,
-            color: colors[p.category],
-            interactive: false,
-          }).addTo(group);
-        }
-        const marker = L.marker(position, {
-          icon: pin(p),
-          keyboard: !measure,
-          interactive: !measure,
-          riseOnHover: true,
-        }).addTo(group);
-        marks.current[p.id] = marker;
-        const node = marker.getElement();
-        node.setAttribute("aria-label", p.name);
-        if (measure) continue;
-        node.onkeydown = (e) => {
-          if (e.key === " " || e.key === "Enter") {
-            e.preventDefault();
-            details(p);
+      const leaders = new Map();
+      function positionPins() {
+        if (m.getZoom() <= 10 && !group.hasLayer(lines)) group.addLayer(lines);
+        if (m.getZoom() > 10 && group.hasLayer(lines)) group.removeLayer(lines);
+        for (const [p, position, offset] of separate(m, sorted)) {
+          let pair = leaders.get(p.id);
+          if (offset) {
+            if (!pair) {
+              const style = { interactive: false, color: colors[p.category] };
+              pair = [
+                L.polyline([p.point, position], {
+                  ...style,
+                  weight: 1.45,
+                }).addTo(group),
+                L.circleMarker(p.point, {
+                  ...style,
+                  radius: 2,
+                  fillOpacity: 1,
+                  weight: 0,
+                }).addTo(group),
+              ];
+              leaders.set(p.id, pair);
+            } else pair[0].setLatLngs([p.point, position]);
+          } else if (pair) {
+            pair.forEach((layer) => group.removeLayer(layer));
+            leaders.delete(p.id);
           }
-        };
-        const html = renderToStaticMarkup(
-          <div className="hoverbox">
-            <img src={image(p.photo)} alt="" />
-            <div>
-              <b>{p.name}</b>
-              <small>{p.location}</small>
-              <small>
-                {t(phases[p.phase], language)} · {p.metric}
-              </small>
-            </div>
-          </div>,
-        );
-        marker.bindTooltip(html, {
-          direction: "auto",
-          offset: [17, 0],
-          opacity: 1,
-        });
-        marker.on("click", () => {
-          marker.closeTooltip();
-          details(p);
-        });
-        marker.on("contextmenu", (e) => {
-          L.DomEvent.preventDefault(e.originalEvent);
-          details(p);
-        });
-        if (p.id === focus?.id) node.classList.add("located");
+          const existing = marks.current[p.id];
+          if (existing) {
+            if (!existing.getLatLng().equals(position))
+              existing.setLatLng(position);
+            continue;
+          }
+          const marker = L.marker(position, {
+            icon: pin(p),
+            keyboard: !measure,
+            interactive: !measure,
+            riseOnHover: true,
+          }).addTo(group);
+          marks.current[p.id] = marker;
+          const node = marker.getElement();
+          node.setAttribute("aria-label", p.name);
+          if (measure) continue;
+          node.onkeydown = (e) => {
+            if (e.key === " " || e.key === "Enter") {
+              e.preventDefault();
+              details(p);
+            }
+          };
+          const html = () =>
+            renderToStaticMarkup(
+              <div className="hoverbox">
+                <img src={image(p.photo)} alt="" />
+                <div>
+                  <b>{p.name}</b>
+                  <small>{p.location}</small>
+                  <small>
+                    {t(phases[p.phase], language)} · {p.metric}
+                  </small>
+                </div>
+              </div>,
+            );
+          marker.bindTooltip(html, {
+            direction: "auto",
+            offset: [17, 0],
+            opacity: 1,
+          });
+          marker.on("click", () => {
+            marker.closeTooltip();
+            details(p);
+          });
+          marker.on("contextmenu", (e) => {
+            L.DomEvent.preventDefault(e.originalEvent);
+            details(p);
+          });
+          if (p.id === focus?.id) node.classList.add("located");
+        }
       }
+      positionPins();
+      if (focus?.point && !measure) marks.current[focus.id]?.openTooltip();
+      m.on("zoomend", positionPins);
+      return () => m.off("zoomend", positionPins);
     }
-    draw();
-    if (focus?.point && !measure) marks.current[focus.id]?.openTooltip();
-    m.on("zoomend", draw);
+    const detach = createLayers();
     return () => {
-      m.off("zoomend", draw);
+      detach?.();
       group.remove();
     };
   }, [
     items,
+    showPins,
     visible,
     language,
     options.routes,
@@ -757,6 +832,64 @@ export default function IndiaMap({
         className="canvas"
         aria-label={t("Intian hankekartta", language)}
       />
+      <div className="network-panel mapbox">
+        <button
+          className="network-head"
+          aria-expanded={layerPanel}
+          onClick={() => setLayerPanel(!layerPanel)}
+        >
+          {t("Verkkotasot", language)} <ChevronDown />
+        </button>
+        {layerPanel && (
+          <div>
+            {Object.entries(networks).map(([key, { label, color }]) => (
+              <label key={key}>
+                <input
+                  type="checkbox"
+                  checked={options[key]}
+                  onChange={(e) => change(key, e.target.checked)}
+                />
+                <i style={{ borderColor: color }} />
+                {t(label, language)}
+                {options[key] && networkState[key] === "loading" && (
+                  <span title={t("Ladataan tasoa…", language)}>…</span>
+                )}
+                {options[key] && networkState[key] === "error" && (
+                  <strong>{t("Latausvirhe", language)}</strong>
+                )}
+              </label>
+            ))}
+            <hr />
+            <label>
+              <input
+                type="checkbox"
+                checked={visible}
+                onChange={(e) => setVisible(e.target.checked)}
+              />
+              {t("Hankemerkit", language)}
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={options.routes}
+                disabled={!visible}
+                onChange={(e) => change("routes", e.target.checked)}
+              />
+              {t("Ohjeelliset reitit", language)}
+            </label>
+            <small>
+              {t(
+                zoom < 3
+                  ? "Lähennä Intiaan"
+                  : zoom < 7
+                    ? "Tarkenna karttaa nähdäksesi lisää linjoja."
+                    : "Tarkastele linjaa napsauttamalla.",
+                language,
+              )}
+            </small>
+          </div>
+        )}
+      </div>
       <Console
         {...{
           mapRef,
@@ -797,6 +930,21 @@ export default function IndiaMap({
         >
           <Globe2 />
         </button>
+        <button
+          disabled={!history.back}
+          title={t("Edellinen karttanäkymä", language) + " ([)"}
+          onClick={() => api.current.navigate(-1)}
+        >
+          <ArrowLeft />
+        </button>
+        <button
+          disabled={!history.forward}
+          title={t("Seuraava karttanäkymä", language) + " (])"}
+          onClick={() => api.current.navigate(1)}
+        >
+          <ArrowRight />
+        </button>
+        <output title={t("Zoomaustaso", language)}>Z {zoom.toFixed(2)}</output>
       </div>
       {failure && (
         <button

@@ -47,12 +47,14 @@ import {
   phases,
   colors,
   wiki,
+  projectCode,
 } from "./projects";
 import { people } from "./people";
 import { useFeed, read, save } from "./feed";
 import { image } from "./photos";
 import { Window, Phase, Save, Portrait } from "./Windows";
 import "./style.css";
+import "./workstation.css";
 import { translate as t, languageNames } from "./i18n";
 import { initialsForAgency, logoForAgency } from "./agencies";
 
@@ -62,8 +64,10 @@ const defaultLayers = {
   leads: false,
   borders: true,
   names: true,
-  network: true,
-  routes: true,
+  highway: true,
+  railway: false,
+  power: false,
+  routes: false,
   road: true,
   rail: true,
   legend: true,
@@ -73,8 +77,10 @@ const layerNames = {
   leads: "Hanke-ehdokkaat",
   borders: "Osavaltioiden rajat",
   names: "Paikannimet",
-  network: "Päätiet",
-  routes: "Hankkeiden reitit",
+  highway: "Päätiet",
+  railway: "Rataverkko",
+  power: "Sähkölinjat",
+  routes: "Ohjeelliset reitit",
   legend: "Karttaselite",
 };
 const linksFor = (id) => projects.filter((p) => p.links[id]);
@@ -98,6 +104,7 @@ const columns = [
 ];
 function writeCsv(items, tr) {
   const csv = [
+    ["ID", projectCode],
     ...columns,
     ["Leveysaste", (p) => p.point[0]],
     ["Pituusaste", (p) => p.point[1]],
@@ -304,14 +311,15 @@ function SortIcon({ field, sort }) {
 function App() {
   const feed = useFeed();
   const [language, setLanguage] = useState(() => {
-    const saved = read("language", "fi");
-    return Object.hasOwn(languageNames, saved) ? saved : "fi";
+    // Previous releases wrote "fi" on startup even without a user choice.
+    const legacy = read("language", "en");
+    const saved = read("bharat:language", legacy === "fi" ? "en" : legacy);
+    return Object.hasOwn(languageNames, saved) ? saved : "en";
   });
   const tr = (value) => t(value, language);
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = "Bharat Tracker • " + tr("Intian suurhankkeet");
-    save("language", language);
   }, [language]);
   const exportCsv = (items) => writeCsv(items, tr);
   const [tab, setTab] = useState(0),
@@ -376,7 +384,11 @@ function App() {
     [feed.items, language],
   );
   const items = useMemo(() => {
-    const words = searchText(q).trim().split(/\s+/);
+    const words = searchText(
+      q.replace(/\bbpt[- ]?(\d+)\b/gi, (_, n) => "bpt" + n.padStart(3, "0")),
+    )
+      .trim()
+      .split(/\s+/);
     const rows = all.filter((p) => {
       if (
         (group && !group.ids.includes(p.id)) ||
@@ -387,6 +399,7 @@ function App() {
         return false;
       const text = searchText(
         [
+          projectCode(p).replace("-", ""),
           p.name,
           p.title,
           p.location,
@@ -572,6 +585,10 @@ function App() {
       if (e.key === "5") open({ type: "feed" });
       if (e.key.toLowerCase() === "v") open({ type: "comparison" });
       if (e.key.toLowerCase() === "m") toggleMeasure();
+      if (tab === 0 && ["[", "]"].includes(e.key)) {
+        e.preventDefault();
+        api.current.navigate(e.key === "[" ? -1 : 1);
+      }
       if (tab === 0 && e.key === "Home") {
         e.preventDefault();
         api.current.home();
@@ -614,7 +631,7 @@ function App() {
       null,
       null,
       options[k],
-      options.street && ["borders", "names", "network"].includes(k),
+      options.street && ["borders", "names"].includes(k),
     ]),
   ];
   const menus = {
@@ -857,7 +874,10 @@ function App() {
             <select
               value={language}
               aria-label={tr("Kieli")}
-              onChange={(e) => setLanguage(e.target.value)}
+              onChange={(e) => {
+                save("bharat:language", e.target.value);
+                setLanguage(e.target.value);
+              }}
             >
               {Object.entries(languageNames).map(([code, name]) => (
                 <option key={code} value={code}>
@@ -1002,7 +1022,10 @@ function App() {
                   onMouseLeave={() => setHover(null)}
                 >
                   <button className="row-body" onClick={() => details(p)}>
-                    <img alt="" src={image(p.photo)} />
+                    <span className="thumb">
+                      <img alt="" src={image(p.photo)} />
+                      <code>{projectCode(p)}</code>
+                    </span>
                     <span>
                       <b title={p.name}>{p.name}</b>
                       <small title={p.location}>{p.location}</small>
@@ -1117,6 +1140,7 @@ function App() {
                           <td>
                             <button className="table-project">
                               <img alt="" src={image(p.photo)} />
+                              <code>{projectCode(p)}</code>
                               {p.name}
                             </button>
                           </td>

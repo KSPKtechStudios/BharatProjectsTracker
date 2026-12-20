@@ -1,4 +1,43 @@
 const labels = [
+  [
+    "Edellinen karttanäkymä",
+    "Previous map view",
+    "पिछला मानचित्र दृश्य",
+    "Vue précédente",
+  ],
+  [
+    "Seuraava karttanäkymä",
+    "Next map view",
+    "अगला मानचित्र दृश्य",
+    "Vue suivante",
+  ],
+  ["Zoomaustaso", "Zoom level", "ज़ूम स्तर", "Niveau de zoom"],
+  ["Verkkotasot", "Infrastructure", "बुनियादी ढाँचा", "Infrastructures"],
+  ["Rataverkko", "Rail network", "रेल नेटवर्क", "Réseau ferré"],
+  ["Sähkölinjat", "Power lines", "बिजली की लाइनें", "Lignes électriques"],
+  ["Ladataan tasoa…", "Loading layer…", "परत लोड हो रही है…", "Chargement…"],
+  ["Latausvirhe", "Load failed", "लोड नहीं हो सका", "Échec de chargement"],
+  [
+    "Tarkenna karttaa nähdäksesi lisää linjoja.",
+    "Zoom in for more lines.",
+    "अधिक लाइनें देखने के लिए ज़ूम करें।",
+    "Zoomez pour voir plus de lignes.",
+  ],
+  [
+    "Tarkastele linjaa napsauttamalla.",
+    "Click a line to inspect it.",
+    "विवरण के लिए लाइन पर क्लिक करें।",
+    "Cliquez sur une ligne pour les détails.",
+  ],
+  [
+    "Kartoitettu verkko",
+    "Mapped network",
+    "मानचित्रित नेटवर्क",
+    "Réseau cartographié",
+  ],
+  ["Hankemerkit", "Project markers", "परियोजना चिह्न", "Repères des projets"],
+  ["Verkkokartat", "Network maps", "नेटवर्क मानचित्र", "Cartes des réseaux"],
+
   ["Hankeseuranta", "Project monitor", "परियोजना निगरानी", "Suivi des projets"],
   ["Seuranta", "Monitor", "निगरानी", "Suivi"],
   ["Lähdevirta", "Source feed", "स्रोत अपडेट", "Flux des sources"],

@@ -1158,3 +1158,5 @@ export const captions = {
   "146_1": "Ramagundamin voimalaitosalue",
   "146_2": "Ramagundamin voimalaitosalue",
 };
+
+export const projectCode = (p) => "BPT-" + String(p.id).padStart(3, "0");

@@ -33,6 +33,7 @@ import {
   colors,
   reviewed,
   wiki,
+  projectCode,
   gallery,
   captions,
 } from "./projects";
@@ -361,6 +362,7 @@ function Project({ p, model }) {
         <div className="project-title">
           <div>
             <div className="eyebrow">
+              <code>{projectCode(p)}</code>
               <Icon color={colors[p.category]} />
               {tr(categories[p.category])}
               <i /> <Phase p={p} language={model.language} />

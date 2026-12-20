@@ -25,7 +25,18 @@ const css = read(sheet[1]).replace(
   /url\(\.\/([\w.-]+\.woff2)\)/g,
   (_, name) => "url(" + url("assets/" + name, "font/woff2") + ")",
 );
+const networks = Object.fromEntries(
+  readdirSync("dist/networks")
+    .filter((name) => name.endsWith(".bin"))
+    .map((name) => [
+      name.slice(0, -4),
+      readFileSync("dist/networks/" + name).toString("base64"),
+    ]),
+);
 const js = (
+  "globalThis.bharatNetworks=" +
+  JSON.stringify(networks) +
+  ";" +
   "globalThis.bharatPhotos=" +
   JSON.stringify(photos) +
   ";globalThis.bharatLogos=" +

@@ -8,7 +8,7 @@ const hosts = new Set([
   'ncrtc.in',
   'watermetro.co.in',
   'www.naturalearthdata.com',
-  'www.openstreetmap.org',
+  'www.openstreetmap.org', 'openinframap.org', 'www.openrailwaymap.org',
   'leafletjs.com',
   'creativecommons.org',
   'data.gov.in',

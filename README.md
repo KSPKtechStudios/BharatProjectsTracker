@@ -1,10 +1,10 @@
 # Bharat Tracker
 
-Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.5 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
+Työpöytäsovellus Intian suurhankkeiden seuraamiseen. Versiossa 1.6 on 125 hanketta seitsemässä kategoriassa, 24 henkilöprofiilia ja erilliset yhtiö- ja urakoitsijaprofiilit. Mukana on tie- ja rautatiekäytäviä, metroja, satamia, energiaa ja lentoasemia. Hankevalikoima kattaa keskushallinnon, osavaltioiden ja muiden toteuttajien kohteita.
 
 ## Käyttö
 
-Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta avautuu Intiaan. Hankemerkeissä luokka näkyy sekä värinä että kuvakkeena. Yhtiöprofiileissa on lisensoitu logo silloin, kun sellainen on saatavilla; muissa käytetään tekstilyhennettä. Kuvaukset ja osa käyttöliittymän teksteistä on konekäännetty.
+Oletuskieli on englanti. Valittavissa ovat myös suomi, hindi ja ranska. Aiemman version automaattisesti tallentama suomi vaihtuu kerran englanniksi. Kielivalikosta tehdyt uudet valinnat säilyvät. Kartta avautuu Intiaan. Hankemerkeissä luokka näkyy sekä värinä että kuvakkeena. Yhtiöprofiileissa on lisensoitu logo silloin, kun sellainen on saatavilla; muissa käytetään tekstilyhennettä. Kuvaukset ja osa käyttöliittymän teksteistä on konekäännetty.
 
 - Valitse hanke kartalta, reittiviivalta tai luettelosta avataksesi hankeikkunan. Siirrä sitä otsikkopalkista, suurenna se kaksoisnapsauttamalla tai sulje Esc-näppäimellä. Lähdelinkit avautuvat erikseen.
 - Kuvasta aukeaa suurennettava galleria. Henkilön nimeä painamalla löydät urapolun, hankekohtaiset roolit ja yhteiset hankkeet muiden henkilöiden kanssa. Voit rajata kartan henkilön hankkeisiin.
@@ -13,6 +13,18 @@ Käyttöliittymässä voi valita suomen, englannin, hindin tai ranskan. Kartta a
 - Karttatasot-valikosta valitset katukartan, maaston ja aineistot. Kartan ohjaimella siirryt koko maailmaan tai koko Intiaan. Intian ulkoraja erottuu maailmankartalla. Reittiselitteestä näytät ja piilotat rautatie- ja tiehankkeita erikseen. M käynnistää etäisyysmittauksen. Home palauttaa koko Intian näkymän.
 - Kirjanmerkit ja viimeisin onnistunut lähdehaku tallentuvat paikallisesti. Työpöytäsovelluksen ja verkkoversion tallennukset ovat erilliset.
 - Kartan väyläviivat ovat suuntaa antavia, ja kuvat voivat olla kuvituskuvia. Läheiset hankemerkit siirtyvät sivuun toisistaan.
+
+## Verkkotasot ja navigointi
+
+Avaa kartan vasemman yläkulman Infrastructure-valikko. Valitse päätiet, rataverkko tai sähkölinjat. Lähennä Intiaan nähdäksesi pienemmät linjat. Voit piilottaa hankemerkit tarkastelun ajaksi. Napsauta linjaa avataksesi sen tiedot ja linkin samalle alueelle OpenStreetMapissa, OpenRailwayMapissa tai OpenInfraMapissa. Jos mittaus on päällä, napsautus lisää mittapisteen. Linjoihin ei ole päätelty hankekytkentöjä. Erillinen oletuksena piilotettu hankereittitaso näyttää arvioidut käytävät.
+
+Karttahistorian painikkeilla ja näppäimillä `[` ja `]` voit palata edelliseen näkymään ja siirtyä eteenpäin. Historia säilyy istunnon ajan. Shift-näppäin pohjassa voit rajata hiirellä suurennettavan alueen. Hae yksittäinen kohde BPT-tunnuksella, joka näkyy kuvakkeen alla, hankeikkunassa, taulukossa ja CSV-viennissä.
+
+Verkot ovat [Geofabrikin Intia-otteesta](https://download.geofabrik.de/asia/india.html) 19.12.2026. Aineisto © [OpenStreetMapin tekijät](https://www.openstreetmap.org/copyright), verkkotiedostot `public/networks/*.bin` on lisensoitu [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tiedoissa on katveita. Geometriat on yhdistelty ja yleistetty karttakäyttöön. Näkymä ei ole reaaliaikainen eikä sovellu mittatarkkaan suunnitteluun.
+
+- Päätiet kattavat OSM-luokat motorway, trunk ja primary sekä niiden liittymät. Rataverkko sisältää luokat rail, narrow_gauge, light_rail ja subway. Sähköverkossa ovat line, minor_line ja cable.
+- Zoomaustasolla 3 näkyvät tärkeimmät linjat. Lisää luokkia tulee näkyviin tasoilla 5,75–9. Tasolta 7 alkaen sovellus lukee tarkemmat geometriat. Selainversio lataa vain valitut verkkotasot sovelluksen omasta osoitteesta. HTML-versio sisältää ne valmiiksi.
+- Aineiston voi luoda uudelleen Python-kirjastoilla osmium 4.4 ja shapely 2.2 ajamalla `python3 scripts/networks.py india-261219.osm.pbf /tmp/networks.osm.pbf`. Käytä uutta välitiedostopolkua vaihtaessasi lähdeaineistoa.
 
 ## Hankeseuranta
 
@@ -46,7 +58,7 @@ npm start
 
 `npm run dev` käynnistää selainversion paikalliseen kehitykseen. `npm run build` muodostaa staattisen sivuston hakemistoon `dist`. `npm run preview` palvelee tuotantokoontia paikallisesti.
 
-`npm run portable` tuottaa itsenäisen selainversion tiedostoon `release/BharatTracker.html`. Kuvat ja maastokartta sisältyvät siihen. Katukartta ja lähdepäivitykset edellyttävät verkkoyhteyttä.
+`npm run portable` tuottaa itsenäisen selainversion tiedostoon `release/BharatTracker.html`. Kuvat, maastokartta ja Intian verkkotasot sisältyvät siihen. Katukartta ja lähdepäivitykset edellyttävät verkkoyhteyttä.
 
 `npm run package` kokoaa työpöytäsovelluksen nykyiselle käyttöjärjestelmälle hakemistoon `release`. Windows x64 -paketin voi rakentaa komennolla `npm run package -- --platform=win32 --arch=x64`. Säilytä sovelluskansion kaikki tiedostot yhdessä.
 
@@ -62,7 +74,7 @@ Uuden hankkeen lisääminen edellyttää yksilöllistä tunnistetta, pistettä j
 
 ## Aineistot
 
-- [Natural Earth](https://www.naturalearthdata.com/) tarjoaa kartan valtio- ja osavaltiorajat, päätiet, joet ja järvet (1:10m) sekä Natural Earth II -maastokartan (1:50m). Aineisto on rajattu, yksinkertaistettu ja sovitettu Mercator-projektioon. Rajat noudattavat lähteen esitystä.
+- [Natural Earth](https://www.naturalearthdata.com/) tarjoaa kartan valtio- ja osavaltiorajat, joet ja järvet (1:10m) sekä Natural Earth II -maastokartan (1:50m). Aineisto on rajattu, yksinkertaistettu ja sovitettu Mercator-projektioon. Rajat noudattavat lähteen esitystä.
 - Tarkka verkkokartta © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Huomioi [karttapalvelun käyttöehdot](https://operations.osmfoundation.org/policies/tiles/) laajassa jakelussa.
 - Pienennettyjen Wikimedia Commons -kuvien tekijät, lähteet ja lisenssit löytyvät [kuvaluettelosta](src/credits.json) sekä sovelluksen näkymistä. Hankkeiden Wikipedia-linkit ovat hankekoosteessa.
 - [Kirjastojen ja kirjasintyypin lisenssit](public/licenses.txt).
